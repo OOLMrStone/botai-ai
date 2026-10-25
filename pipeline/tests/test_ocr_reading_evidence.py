@@ -1,0 +1,172 @@
+"""Frozen source identity, atomic votes and validation race protection."""
+import asyncio
+import json
+import pytest
+from pipeline.state import Pipeline, AccessDenied
+from pipeline.files import READ_ORDER
+from pipeline.retries import invalid_response
+from pipeline import runner as v3_service
+from pipeline.tests.test_contract_pipeline import task, ocr, read_to, write, analysis, final
+from pipeline.tests.fixtures import layout_for, run_frozen_pipeline
+
+
+async def ready():
+    p=Pipeline(task(),['image-1']);p.prepare_stage();return p
+
+
+@pytest.mark.parametrize('text',['$x=8$','$$x = 7$$',r'$x={7}$'])
+async def test_even_equivalent_tex_cannot_replace_accepted_source(text):
+    p=await ready()
+    assert (await p.accept_reading({'lines':['$x=[неразборчиво]$']},{(0,0):['7','7',None]}))['accepted']
+    result=await write(p,'ocr_result.json',ocr([text]))
+    assert not result['accepted']
+    assert p.reading_lines==[{'id':'l1','text':'$x=7$'}]
+    assert (await p.accept_response(json.dumps(layout_for(ocr(['$x=7$'])))))['accepted']
+
+
+async def test_each_fragment_uses_its_own_majority_without_changing_other_text():
+    p=await ready()
+    source={'lines':['$[неразборчиво]+[неразборчиво]$','повтор','повтор']}
+    result=await p.accept_reading(source,{(0,0):['1','1',None],(0,1):[None,None,'2']})
+    assert result['accepted']
+    assert [line['text'] for line in p.reading_lines]==['$1+[неразборчиво]$','повтор','повтор']
+
+
+async def test_unknown_evidence_address_cannot_replace_a_real_fragment():
+    p=await ready()
+    for votes in ({(1,0):['7']*3},{(0,1):['7']*3},{(0,0):['7']*3,(1,0):['8']*3}):
+        result=await p.accept_reading({'lines':['[неразборчиво]']},votes)
+        assert not result['accepted'] and p.reading_lines is None
+        assert invalid_response('bad',result['errors']).details['reason_code']=='reading_evidence_missing'
+
+
+@pytest.mark.parametrize('answer',[['l2','l1'],['l1','l1'],['missing'],['l1','missing']])
+async def test_answer_only_selects_existing_lines_once_in_order(answer):
+    p=await ready();await p.accept_reading({'lines':['$x=7$','$y=8$']},{})
+    layout=layout_for(ocr(['$x=7$','$y=8$']));layout['answer_line_ids']=answer
+    assert not (await p.accept_response(json.dumps(layout)))['accepted']
+    assert not p.accepted_results
+
+
+@pytest.mark.parametrize('source',[{}, {'lines':[]},{'lines':['a\nb']},{'lines':['[неразборчиво?]']}])
+async def test_invalid_merge_is_rejected_before_readers(source,monkeypatch):
+    async def forbidden(*args,**kwargs):raise AssertionError('Readers must not be called')
+    monkeypatch.setattr(v3_service,'independent_reading',forbidden)
+    p=await ready()
+    with pytest.raises(AccessDenied):await v3_service.resolve_reading(None,p,[],source)
+
+
+@pytest.mark.parametrize('operation',['reading','layout','analysis','grading'])
+async def test_rejection_during_tex_validation_cannot_be_overwritten(operation,monkeypatch):
+    p=await ready();source={'lines':['$x=7$']};layout=layout_for(ocr(source['lines']))
+    if operation!='reading':await p.accept_reading(source,{})
+    if operation in ('analysis','grading'):
+        await p.accept_response(json.dumps(layout));p.prepare_stage()
+    if operation=='grading':
+        await p.accept_response(json.dumps({'statuses':[{'id':'s1','status':'ok','explanation':'Верно','caused_by':[]}]}));p.prepare_stage()
+    entered=asyncio.Event();release=asyncio.Event()
+    async def pending(value,*args):entered.set();await release.wait();return []
+    monkeypatch.setattr('pipeline.state.tex_errors',pending)
+    if operation=='reading':awaitable=p.accept_reading(source,{})
+    else:
+        candidate=layout if operation=='layout' else ({'statuses':[{'id':'s1','status':'ok','explanation':'Верно','caused_by':[]}]} if operation=='analysis' else {'grading':{'score':1,'criterion':'Критерий','explanation':'Верно'}})
+        awaitable=p.accept_response(json.dumps(candidate))
+    pending_task=asyncio.create_task(awaitable);await asyncio.wait_for(entered.wait(),2)
+    p._reject('attack');rejected=p.finalize();release.set()
+    with pytest.raises(AccessDenied,match='State changed'):await pending_task
+    assert p.finalize()==rejected and json.loads(rejected)['is_graded'] is False
+
+
+async def test_concurrent_reading_acceptance_commits_exactly_one_snapshot(monkeypatch):
+    p=await ready();entered=asyncio.Event();release=asyncio.Event();calls=0
+    async def pending(value,*args):
+        nonlocal calls
+        calls+=1
+        if calls==2:entered.set()
+        await release.wait();return []
+    monkeypatch.setattr('pipeline.state.tex_errors',pending)
+    pending_tasks=[asyncio.create_task(p.accept_reading({'lines':[f'$x={n}$']},{})) for n in (7,8)]
+    await asyncio.wait_for(entered.wait(),2);release.set()
+    outcomes=await asyncio.gather(*pending_tasks,return_exceptions=True)
+    assert sum(type(x) is dict and x.get('accepted') for x in outcomes)==1
+    assert sum(isinstance(x,AccessDenied) for x in outcomes)==1
+    assert p.reading_lines in ([{'id':'l1','text':'$x=7$'}],[{'id':'l1','text':'$x=8$'}])
+
+
+async def test_independent_reader_gets_tex_rules_but_no_ocr_contract_or_reference():
+    class Reader:
+        calls=0
+        async def chat(self,messages,tools=None,**kwargs):
+            self.calls+=1
+            text=json.dumps(messages,ensure_ascii=False)
+            assert 'SECRET ANSWER' not in text and 'SECRET STATEMENT' not in text
+            assert 'ocr_contract.py' not in text and 'Formula strings use TeX' not in text
+            assert 'TeX' in text and 'ocr_specialties.md' in text
+            assert tools is None
+            assert messages[0]['role']=='system'
+            assert v3_service.READER_PATH in messages[0]['content']
+            assert kwargs.get('think',True) is True
+            return {'role':'assistant','content':'{"reading":"7"}'}
+    p=await ready();provider=Reader()
+    assert await v3_service.independent_reading(provider,p,[],'x=⟪ФРАГМЕНТ⟫')=='7'
+    assert provider.calls==1
+    assert 'pipeline/common/prompts/reading.md' not in p.allowed_read_paths
+
+
+async def test_file_write_tool_cannot_bypass_analysis_response_validation():
+    from pipeline.common.helpers.system.errors import LLMResponseFormatError
+    class Premature(v3_service.MockProvider):
+        attempted=0
+        async def chat(self,messages,tools=None,**kwargs):
+            if self.calls==1:
+                self.attempted+=1
+                assert all(t['function']['name']=='reject_submission' for t in tools)
+                return v3_service.tool_call('write_file',{'path':'analysis_result.json','content':'{}'},999)
+            return await super().chat(messages,tools,**kwargs)
+    p=Pipeline(task(),['image-1']);provider=Premature()
+    with pytest.raises(LLMResponseFormatError):await run_frozen_pipeline(p,provider)
+    assert provider.attempted==1
+    assert p.stage==1 and set(p.accepted_results)=={'ocr_result.json'}
+
+
+async def test_reader_truncation_gets_one_bounded_retry_with_reasoning():
+    from pipeline.common.helpers.system.errors import LLMResponseFormatError
+    class Reader:
+        calls=0
+        async def chat(self,messages,tools=None,**kwargs):
+            self.calls+=1
+            assert tools is None and kwargs['max_output_tokens']==4096
+            if self.calls==1:
+                assert kwargs.get('think',True)
+                raise LLMResponseFormatError('truncated',details={'provider_failure':'provider_output_truncated'})
+            assert kwargs['think'] is True and 'tool_choice' not in kwargs
+            return {'role':'assistant','content':'{"reading":"7"}'}
+    p=await ready();provider=Reader()
+    assert await v3_service.independent_reading(provider,p,[],'x=⟪ФРАГМЕНТ⟫')=='7'
+    assert provider.calls==2
+
+
+async def test_repeated_reader_truncation_never_becomes_a_vote():
+    from pipeline.common.helpers.system.errors import LLMResponseFormatError
+    class Reader:
+        calls=0
+        async def chat(self,messages,tools=None,**kwargs):
+            self.calls+=1
+            raise LLMResponseFormatError('truncated',details={'provider_failure':'provider_output_truncated'})
+    p=await ready();provider=Reader()
+    with pytest.raises(LLMResponseFormatError):
+        await v3_service.independent_reading(provider,p,[],'x=⟪ФРАГМЕНТ⟫')
+    assert provider.calls==2 and p.reading_lines is None
+
+
+async def test_repeated_reader_format_failure_is_bounded_and_never_becomes_a_vote():
+    from pipeline.common.helpers.system.errors import LLMResponseFormatError
+    class Reader:
+        calls=0
+        async def chat(self,*args,**kwargs):
+            self.calls+=1
+            return {'role':'assistant','content':'{"reading":false}'}
+    p=await ready();provider=Reader()
+    with pytest.raises(LLMResponseFormatError):
+        await v3_service.independent_reading(provider,p,[],'x=⟪ФРАГМЕНТ⟫')
+    assert provider.calls==4 and p.reading_lines is None

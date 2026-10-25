@@ -1,0 +1,208 @@
+{
+  "files": [
+    {
+      "source": "tasks/14/prompts/criteria.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/14/prompts/criteria.md",
+      "sha256": "987833d8e62c33549eb42695e80265d52793797172dad5baff7cb20fc37a8035"
+    },
+    {
+      "source": "tasks/14/prompts/ocr_specialties.md",
+      "preserved_at": "tasks/14/legacy_prompts/ocr_specialties.md",
+      "sha256": "2966ba945c0a18e453a3ddc8194f81b48108e94b5d6bdc7c414a17688ac1f2b8"
+    },
+    {
+      "source": "tasks/14/prompts/popular_mistakes.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/14/prompts/analysis_specialties.md",
+      "sha256": "eac97bb6dd4a61ecfbee6bb96fac331e74a88d054da36a0aafd60a10532dfa19"
+    },
+    {
+      "source": "tasks/15/prompts/criteria.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/15/prompts/criteria.md",
+      "sha256": "bb4acae6347133c8fc4e998416a4883a99b622d98a42403371a94efd1b692872"
+    },
+    {
+      "source": "tasks/15/prompts/ocr_specialties.md",
+      "preserved_at": "tasks/15/legacy_prompts/ocr_specialties.md",
+      "sha256": "76fd45974bddce59d4bb667ffcbce7bfecba3c4af3b56672d5ba786c10f8ed0c"
+    },
+    {
+      "source": "tasks/15/prompts/popular_mistakes.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/15/prompts/analysis_specialties.md",
+      "sha256": "c3671ecf97a244d6393f0b07ca5e9e8cd5a62d842acd368d706fa5f466db0bd5"
+    },
+    {
+      "source": "tasks/16/prompts/criteria.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/16/prompts/criteria.md",
+      "sha256": "ebfc4e1afc0fc966c3afd03c94221949522346c5bd8824fb09a92087fb0b748a"
+    },
+    {
+      "source": "tasks/16/prompts/ocr_specialties.md",
+      "preserved_at": "tasks/16/legacy_prompts/ocr_specialties.md",
+      "sha256": "a3f4ed62a8a6f834584368b3a7a191cfb52acd4579e98710ef1cf2b3db084354"
+    },
+    {
+      "source": "tasks/16/prompts/popular_mistakes.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/16/prompts/analysis_specialties.md",
+      "sha256": "a1da2a11fa6bdbd3ba25678c9dc36645b98deaf000ef5f691f5d5f10a6e6cc24"
+    },
+    {
+      "source": "tasks/17/prompts/criteria.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/17/prompts/criteria.md",
+      "sha256": "f111e2785c796429a80f3056689bd1687953b98a08555973b84d122984a11bf4"
+    },
+    {
+      "source": "tasks/17/prompts/ocr_specialties.md",
+      "preserved_at": "tasks/17/legacy_prompts/ocr_specialties.md",
+      "sha256": "1dbbba2f9933a7cf8913070752166abf8ed5dc407db12e512a77bad5f7d71652"
+    },
+    {
+      "source": "tasks/17/prompts/popular_mistakes.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/17/prompts/analysis_specialties.md",
+      "sha256": "564f497e83e24f27f43fca7193ca2dab208102d359ba230b3fdf7409e6297078"
+    },
+    {
+      "source": "tasks/18/prompts/criteria.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/18/prompts/criteria.md",
+      "sha256": "8bba61ebd75b09bdc94de6b44dbaabde1f39b163ba8bcfce61c9872a804dfa53"
+    },
+    {
+      "source": "tasks/18/prompts/ocr_specialties.md",
+      "preserved_at": "tasks/18/legacy_prompts/ocr_specialties.md",
+      "sha256": "d5a0f2e8b83d146211a411cbd1c063b32b0bf6f772d4f63f5eddab8c4adaf2e2"
+    },
+    {
+      "source": "tasks/18/prompts/popular_mistakes.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/18/prompts/analysis_specialties.md",
+      "sha256": "102d9931e68e0f37f070aad66f4e6a635d52d7c26f6e01aa1741703e33cb05a4"
+    },
+    {
+      "source": "tasks/19/prompts/criteria.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/19/prompts/criteria.md",
+      "sha256": "7fa87503476184783a1474dfbb78a69e12f9d5366a96c83878650813adc74b6a"
+    },
+    {
+      "source": "tasks/19/prompts/ocr_specialties.md",
+      "preserved_at": "tasks/19/legacy_prompts/ocr_specialties.md",
+      "sha256": "f8f7abb68f31e4c2f4de905dcad029358647bc8989058c1ef7663d56d29a6a2f"
+    },
+    {
+      "source": "tasks/19/prompts/popular_mistakes.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/19/prompts/analysis_specialties.md",
+      "sha256": "10aaf22c2859b8951910aa806efcbb5dfd6483f5f0e96331074a8d98dd4bf894"
+    },
+    {
+      "source": "tasks/20/prompts/criteria.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/20/prompts/criteria.md",
+      "sha256": "8abb6bcf0036882640dd19c69335e17aec5df7cfe7c1ebfd0006cb9b2289330d"
+    },
+    {
+      "source": "tasks/20/prompts/ocr_specialties.md",
+      "preserved_at": "tasks/20/legacy_prompts/ocr_specialties.md",
+      "sha256": "0e388c8ea50326c355c1bdcd63f9cbee6d6a2fba71b297b5e36cd5449cf9e11b"
+    },
+    {
+      "source": "tasks/20/prompts/popular_mistakes.md",
+      "preserved_at": "docs/grading/archive/v3-before-provider-adaptation-20261023/snapshot/tasks/20/prompts/analysis_specialties.md",
+      "sha256": "070e8d30b1b1d5856ef23d6919a2df52a9db8b7a366260bbadf989dd0baa2725"
+    },
+    {
+      "source": "tasks/common/prompts/analysis.md",
+      "preserved_at": "tasks/common/legacy_prompts/analysis.md",
+      "sha256": "227b239ad2b257fdc87c6b32628cbe61248f4bfd3425a443b89124d2ad068dae"
+    },
+    {
+      "source": "tasks/common/prompts/grading.md",
+      "preserved_at": "tasks/common/legacy_prompts/grading.md",
+      "sha256": "1241d778f3e9c63c6b89c50f96e1e53ec48739c2fe3de017292c4da0eb25f45c"
+    },
+    {
+      "source": "tasks/common/prompts/main.md",
+      "preserved_at": "tasks/common/legacy_prompts/main.md",
+      "sha256": "707bbbb70647516b5e3c3448de16587721fed613c67cbfa3d1af53d127ca4e5b"
+    },
+    {
+      "source": "tasks/common/prompts/ocr.md",
+      "preserved_at": "tasks/common/legacy_prompts/ocr.md",
+      "sha256": "37149792f564f8e3587174d2dfaa079b6d3ffbf0a148f661eae026d2ae2e43a2"
+    },
+    {
+      "source": "tasks/common/prompts/response-format.md",
+      "preserved_at": "tasks/common/legacy_prompts/response-format.md",
+      "sha256": "2b7f15b62994c2a455bbe45b5a7c0a103f918ad5f8fcd4bd0497f1f68aeb300e"
+    }
+  ],
+  "embedded": [
+    {
+      "module": "app.grading.reader",
+      "name": "READER_PROMPT",
+      "preserved_at": "tasks/common/legacy_prompts/reader_prompt.md",
+      "sha256": "5bd396e8202ccc93a4063bdd922c254add5cca0551b1955bb51905b4778ce5e1"
+    },
+    {
+      "module": "app.grading.reader",
+      "name": "RESOLVE_PROMPT",
+      "preserved_at": "tasks/common/legacy_prompts/resolve_prompt.md",
+      "sha256": "4f9e38eb2858ea535d0f1155c9830e32e4723b30440c10cf95d8ac2d0511c3f6"
+    },
+    {
+      "module": "app.grading.reader",
+      "name": "ORIENT_PROMPT",
+      "preserved_at": "tasks/common/legacy_prompts/orient_prompt.md",
+      "sha256": "812a4e2385a1c59c1104962a70df84b38d241986f1def81457985bc29349e5c0"
+    },
+    {
+      "module": "app.grading.structure",
+      "name": "DOUBT_PROMPT",
+      "preserved_at": "tasks/common/legacy_prompts/doubt_prompt.md",
+      "sha256": "3dde4f755b3e6ca9d3798906270bfbcdb9057ebc00c484c95013b21dc6211425"
+    },
+    {
+      "module": "app.grading.structure",
+      "name": "REREAD_DOUBT_PROMPT",
+      "preserved_at": "tasks/common/legacy_prompts/reread_doubt_prompt.md",
+      "sha256": "0d7e5aa428fae7b81fb293187695722daca3f8d34bd709249ff2ffe1c2bc233b"
+    },
+    {
+      "module": "app.grading.structure",
+      "name": "STRUCTURE_PROMPT",
+      "preserved_at": "tasks/common/legacy_prompts/structure_prompt.md",
+      "sha256": "f7e0afd4b16254600d2cb32203deaa9d2ffad38ca57fc157fed8a488e91ee07f"
+    },
+    {
+      "module": "app.grading.v2_service",
+      "name": "LAYOUT_PROMPT",
+      "preserved_at": "tasks/common/legacy_prompts/layout_prompt.md",
+      "sha256": "d2710e1baf2a921f592427850c4650bc995ccd05e82fea37f64a46e597ccebfb"
+    },
+    {
+      "module": "app.grading.v2_service",
+      "name": "LAYOUT_TEXT_PROMPT",
+      "preserved_at": "tasks/common/legacy_prompts/layout_text_prompt.md",
+      "sha256": "fd0c27573dc3a2dc4829c814b00e5db6ce4a0a754f468b312d6bd56e3858daf4"
+    },
+    {
+      "module": "app.grading.v2_notation",
+      "name": "OCR_NOTATION_PROMPT",
+      "preserved_at": "tasks/common/legacy_prompts/ocr_notation_prompt.md",
+      "sha256": "a403faf22c925d43bac495e6306a2b7944ac1d3ab4803f0533c73ce27eda8d88"
+    },
+    {
+      "module": "app.grading.session",
+      "name": "ADAPTER",
+      "preserved_at": "tasks/common/legacy_prompts/adapter.md",
+      "sha256": "e889357fa56b3cff82da461cbdf4cb5b4f1743ed948440f704855a026bd02d68"
+    },
+    {
+      "module": "app.grading.session",
+      "name": "PREPARED_ADAPTER",
+      "preserved_at": "tasks/common/legacy_prompts/prepared_adapter.md",
+      "sha256": "410a8ada99439a5b2376acaf22d76912657e0a2bbb64111f90edf15bfa816e4f"
+    },
+    {
+      "module": "app.grading.provider",
+      "name": "PREP_PROMPT",
+      "preserved_at": "docs/grading/archive/preparation-before-validation-feedback-20261025.md",
+      "sha256": "632a246aba000b31445a22435c7f982607cab0232a5371205466f4fa5daf9a3e"
+    }
+  ]
+}

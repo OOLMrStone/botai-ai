@@ -25,10 +25,16 @@ requires = ["setuptools>=80"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["app*"]
+include = ["api*", "pipeline*"]
+exclude = ["api.tests*", "pipeline.tests*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+pipeline = ["common/prompts/*.md", "common/contracts/*.py", "[0-9]*/prompts/*.md", "[0-9]*/contracts/*.py", "common/helpers/validation/katex_runtime/*.json", "common/helpers/validation/katex_runtime/*.cjs", "common/helpers/validation/katex_runtime/KATEX-LICENSE"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["pipeline/tests", "api/tests", "testing/tests"]
+norecursedirs = ["legacy", ".git", ".venv", "node_modules", ".testing-local"]
 asyncio_mode = "auto"
 addopts = "-q"
-filterwarnings = ["error::DeprecationWarning:app.*"]
+filterwarnings = ["error::DeprecationWarning:api.*", "error::DeprecationWarning:pipeline.*"]

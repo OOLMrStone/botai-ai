@@ -1,0 +1,1162 @@
+[
+  {
+    "source": "tasks/common/prompts/ocr.md",
+    "destination": "pipeline/common/prompts/ocr.md",
+    "kind": "active",
+    "sha256": "7f4ac818c6d6d247de925e50f6f982aaf755dab381aa8d0babab2913c092dae9",
+    "preserved_at": "legacy/pipeline/common/prompts-before-layout/ocr.md",
+    "new_sha256": "1557b52b65ceabdaba45b9b7bcb6301826617e887d2d7537649477be18fc3f2d"
+  },
+  {
+    "source": "tasks/common/prompts/preparation.md",
+    "destination": "pipeline/common/prompts/preparation.md",
+    "kind": "active",
+    "sha256": "603d37dce129d64f63bd400c07b3c9356c1c4512726eec0c0c6f288070455064"
+  },
+  {
+    "source": "tasks/common/prompts/main.md",
+    "destination": "pipeline/common/prompts/main.md",
+    "kind": "active",
+    "sha256": "6e7e8d7750e91c52b6e5c88af046fe5310ff6b89f94f0433667b93564f564097",
+    "preserved_at": "legacy/pipeline/common/prompts-before-layout/main.md",
+    "new_sha256": "4d95602bad15830febb1d0b24ff3713fbb6ed88ce623a74c9345e397bf02a1b7"
+  },
+  {
+    "source": "tasks/common/prompts/analysis.md",
+    "destination": "pipeline/common/prompts/analysis.md",
+    "kind": "active",
+    "sha256": "1d2f2e621d71e62793b3c4655970de5b9520cb837a36cc2ca04c5812e07f1622",
+    "preserved_at": "legacy/pipeline/common/prompts-before-layout/analysis.md",
+    "new_sha256": "92bc1947d084c23019b1a2894e21f8d254e232ee08a664be2da57858b96aa6ef"
+  },
+  {
+    "source": "tasks/common/prompts/grading.md",
+    "destination": "pipeline/common/prompts/grading.md",
+    "kind": "active",
+    "sha256": "aeafd2d1d25b8ccd5a5899973c41208d45d5a43bda6292e6304b424cd0f504c5",
+    "preserved_at": "legacy/pipeline/common/prompts-before-layout/grading.md",
+    "new_sha256": "558aa74437c19ca5a2bdc1ba16aa060230594d61917329cd025c1c640d44ee24"
+  },
+  {
+    "source": "tasks/common/prompts/reading.md",
+    "destination": "pipeline/common/prompts/reading.md",
+    "kind": "active",
+    "sha256": "9ba62e631615385c17567375f684dfd3d75e3a2f34e890624f732b718560a9c3"
+  },
+  {
+    "source": "tasks/common/contracts/analysis_contract.py",
+    "destination": "pipeline/common/contracts/analysis_contract.py",
+    "kind": "active",
+    "sha256": "01199a69e65e77477a7bbfe8e25a9a8435d9a1bf62e2c6a8d93fd42823269d01",
+    "preserved_at": "legacy/pipeline/common/contracts/analysis_contract.py",
+    "new_sha256": "369c115bdf7883b3e992f4b2635769c90a7eb686c765354f9ed3b78f2a74f11b"
+  },
+  {
+    "source": "tasks/common/contracts/result_contract.py",
+    "destination": "pipeline/common/contracts/result_contract.py",
+    "kind": "active",
+    "sha256": "5a76d7edc7e496f7304f299317811de214ef4cd752f5ac7587decab41266128a",
+    "preserved_at": "legacy/pipeline/common/contracts/result_contract.py",
+    "new_sha256": "ead4255eb0ffbc17c59be28b5a7f5a310e9a538186b4387112d6ae5d61eab2fa"
+  },
+  {
+    "source": "tasks/common/contracts/preparation_contract.py",
+    "destination": "pipeline/common/contracts/preparation_contract.py",
+    "kind": "active",
+    "sha256": "d911ed1c723e0173663bd33a40ff0f8fbcc3f6714d69fc4386b664593a579098",
+    "preserved_at": "legacy/pipeline/common/contracts/preparation_contract.py",
+    "new_sha256": "a90113b4cbf34e64ed0f4b8d03ecf74ba4bd2cba42011d06abe030160dcc815e"
+  },
+  {
+    "source": "tasks/common/contracts/helpers/tex_validation.py",
+    "destination": "pipeline/common/helpers/validation/tex_validation.py",
+    "kind": "active",
+    "sha256": "dd35aa7774b206f4c9b3a9cb2f1185d42f4222808ddcddc236208c88531e2493",
+    "preserved_at": "legacy/pipeline/common/contracts/helpers/tex_validation.py",
+    "new_sha256": "67d50afa8eed05efdcde6f985c48dd17d6288ccff48fe990efb0ff65a7a53772"
+  },
+  {
+    "source": "tasks/common/contracts/helpers/katex_runtime/validate.cjs",
+    "destination": "pipeline/common/helpers/validation/katex_runtime/validate.cjs",
+    "kind": "active",
+    "sha256": "e1452944dfa2ce57c29212a5b50e12a6d6f703ec3e5ad3da73d1ad436e44a6ae"
+  },
+  {
+    "source": "tasks/common/contracts/helpers/katex_runtime/KATEX-LICENSE",
+    "destination": "pipeline/common/helpers/validation/katex_runtime/KATEX-LICENSE",
+    "kind": "active",
+    "sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3"
+  },
+  {
+    "source": "tasks/common/contracts/helpers/katex_runtime/package-lock.json",
+    "destination": "pipeline/common/helpers/validation/katex_runtime/package-lock.json",
+    "kind": "active",
+    "sha256": "33fba6f35167bd88cffb6b2b8793621338d8548dd9ef626849c76032d4ff4556"
+  },
+  {
+    "source": "tasks/common/contracts/helpers/katex_runtime/package.json",
+    "destination": "pipeline/common/helpers/validation/katex_runtime/package.json",
+    "kind": "active",
+    "sha256": "40a25e8ed41e6b482b7c257b4412749d5f07de79ea6c798148610d0f658c8bc9"
+  },
+  {
+    "source": "tasks/common/hypotheses/map.md",
+    "destination": "testing/evals/common/research/map.md",
+    "kind": "research",
+    "sha256": "757a5ee6659f0d5aef5d66064e52028ce6665ed48169437ba0e26843f2502063"
+  },
+  {
+    "source": "tasks/common/hypotheses/history.md",
+    "destination": "testing/evals/common/research/history.md",
+    "kind": "research",
+    "sha256": "04dce7d922ece9e019fc165deaaaded4629d870a9ef209c0cb4ffabb8a3b5ece"
+  },
+  {
+    "source": "tasks/common/hypotheses/proof-acceptance-proposal.md",
+    "destination": "testing/evals/common/research/proof-acceptance-proposal.md",
+    "kind": "research",
+    "sha256": "b62e075313ee575bcdffff0ad266231481b3c76e403090b45e711b2664bfb2f8"
+  },
+  {
+    "source": "tasks/common/hypotheses/README.md",
+    "destination": "testing/evals/common/research/README.md",
+    "kind": "research",
+    "sha256": "269299a600d6eb2163f06f8b2460c6216e2036b6b0d9f86cfd744ff05d466e78",
+    "preserved_at": "legacy/pipeline/common/hypotheses/README.md",
+    "new_sha256": "3689ee24110617311bd77882af5cf6684d4e500534b566b0dc023182385f76b8"
+  },
+  {
+    "source": "tasks/common/hypotheses/review-2026-10-03.md",
+    "destination": "testing/evals/common/research/review-2026-10-03.md",
+    "kind": "research",
+    "sha256": "82a51a56950f3fdda2f96f6e82fd217f3ece2d82b08279ed19c9399422149831"
+  },
+  {
+    "source": "tasks/common/hypotheses/runs-ledger.md",
+    "destination": "testing/evals/common/research/runs-ledger.md",
+    "kind": "research",
+    "sha256": "2e26ec989b28f19fe12e0b1494cd6b7270a2c5ba28149bfd6271eb1c0517c61e"
+  },
+  {
+    "source": "tasks/common/hypotheses/work-notes.md",
+    "destination": "testing/evals/common/research/work-notes.md",
+    "kind": "research",
+    "sha256": "b7bc0857d4526364a462c68ce262b0225b50b762104306bd1b8db99c6350ff22",
+    "preserved_at": "legacy/pipeline/common/hypotheses/work-notes.md",
+    "new_sha256": "83ee8d57336c01dc964b94a42e9c08afdeeb3d4db04006d1dc59fd27aa13eda9"
+  },
+  {
+    "source": "tasks/common/hypotheses/expert-json-decisions.md",
+    "destination": "testing/evals/common/research/expert-json-decisions.md",
+    "kind": "research",
+    "sha256": "23d0a32586d77afb678e3ac16690b2034a2bfed3c705e0db3cd5e47c805b23f3"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/typical-errors-14-15-18-2026-09-30.md",
+    "destination": "testing/evals/common/research/research/typical-errors-14-15-18-2026-09-30.md",
+    "kind": "research",
+    "sha256": "da00ac69999549c6ba9e3069de6d37ba0e54db9806b961c0660bfd5b7ef4835c"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/agent-eureka-2026-09-19.md",
+    "destination": "testing/evals/common/research/research/agent-eureka-2026-09-19.md",
+    "kind": "research",
+    "sha256": "80b85db3d66251d2320b2c822c8e046b9792ae0b49670b4fb5c018dfdf1f151b",
+    "preserved_at": "legacy/pipeline/common/hypotheses/research/agent-eureka-2026-09-19.md",
+    "new_sha256": "ab54d7e1d105691c9983e93b457ade3c34530e68925221ba97aa9d060bf8b42b"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/verification-and-red-team.md",
+    "destination": "testing/evals/common/research/research/verification-and-red-team.md",
+    "kind": "research",
+    "sha256": "3c5da28f6d70db1d9e319d2a0b2e5e5eda6f41f54df3d7c330ce2ba84c5bbf55"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/typical-errors-geometry-round2-2026-10-01.md",
+    "destination": "testing/evals/common/research/research/typical-errors-geometry-round2-2026-10-01.md",
+    "kind": "research",
+    "sha256": "fac2caf70d53b99a997eafc0730f492e7fc8165672a71606bb79d0b542e29be1"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/startups-and-talks.md",
+    "destination": "testing/evals/common/research/research/startups-and-talks.md",
+    "kind": "research",
+    "sha256": "7f7110f6bb140f804014291599601fa1c6601ac832e03a322035aeca0ee64005"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/ocr-and-vision.md",
+    "destination": "testing/evals/common/research/research/ocr-and-vision.md",
+    "kind": "research",
+    "sha256": "8d40ab09947f44336cb14e8b1891d36349b8dd844c37dd1da6d23e386069528b"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round3-evals-2026-10-02/misses-baseline.md",
+    "destination": "testing/evals/common/research/research/round3-evals-2026-10-02/misses-baseline.md",
+    "kind": "research",
+    "sha256": "85ec5d50fff653e23adeb803d5722c033cec70e975dc00717bb4d258a45d1fa0"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round3-evals-2026-10-02/critic-verdicts.md",
+    "destination": "testing/evals/common/research/research/round3-evals-2026-10-02/critic-verdicts.md",
+    "kind": "research",
+    "sha256": "4dc0cf1301a74dcba17a33a82f9718300ae86ab36ad733c9b089bb70cf81dbee"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round3-evals-2026-10-02/proposals.md",
+    "destination": "testing/evals/common/research/research/round3-evals-2026-10-02/proposals.md",
+    "kind": "research",
+    "sha256": "b5be486d4a32db56b5005babf0df709e6bf0193cb2bd151f1f205911ac59795b"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round3-evals-2026-10-02/defense.md",
+    "destination": "testing/evals/common/research/research/round3-evals-2026-10-02/defense.md",
+    "kind": "research",
+    "sha256": "886b2a351a7916323f23e52819c71687acdf39007084cbd424b77c27a637cf68"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round3-evals-2026-10-02/brief.md",
+    "destination": "testing/evals/common/research/research/round3-evals-2026-10-02/brief.md",
+    "kind": "research",
+    "sha256": "93effe2664b7708065dd2b7f2548d428ce1442826ad0230af64f8fd9f96a8981"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round4-misgrading-2026-10-02/B-logic.md",
+    "destination": "testing/evals/common/research/research/round4-misgrading-2026-10-02/B-logic.md",
+    "kind": "research",
+    "sha256": "55b14b4eb008f53aa38e1a7c2ac5b2f26819057a6fdce82afaaa10f2aa4ad6da"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round4-misgrading-2026-10-02/C-stability.md",
+    "destination": "testing/evals/common/research/research/round4-misgrading-2026-10-02/C-stability.md",
+    "kind": "research",
+    "sha256": "3dc6b318380f5366003121ead05fdf9802df6a888f2dd771f413288de30ee19b"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round4-misgrading-2026-10-02/critic-plan.md",
+    "destination": "testing/evals/common/research/research/round4-misgrading-2026-10-02/critic-plan.md",
+    "kind": "research",
+    "sha256": "85ddc626c631d70a473b9ae9f37affe1fb77505a1acff7514d6e997b17161347"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round4-misgrading-2026-10-02/A-perception.md",
+    "destination": "testing/evals/common/research/research/round4-misgrading-2026-10-02/A-perception.md",
+    "kind": "research",
+    "sha256": "30ed78ea691d8379504ea4054087e9602998daaaf0f064a4821d25ed3bc7fe61"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round4-misgrading-2026-10-02/brief.md",
+    "destination": "testing/evals/common/research/research/round4-misgrading-2026-10-02/brief.md",
+    "kind": "research",
+    "sha256": "f1c86609a1e68ee7a1c14551c7063d6b78f5a6d73e8c6f542f1ee4e835a5a70e"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round1-2026-09-30/critic-verdicts.md",
+    "destination": "testing/evals/common/research/research/round1-2026-09-30/critic-verdicts.md",
+    "kind": "research",
+    "sha256": "7e1391d7ffb14cd4a63b34e16f1d36e5d7a236b244a0c601cc5c6db0889892cd"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round1-2026-09-30/proposals.md",
+    "destination": "testing/evals/common/research/research/round1-2026-09-30/proposals.md",
+    "kind": "research",
+    "sha256": "1e7f708fb283eecc2983e6b6d6a7548169277171ff160dcc8e6b9c8ff0e93c1f"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/symbol-tier.md",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/symbol-tier.md",
+    "kind": "research",
+    "sha256": "e8dfe8ec74655d805d9104b5a8cdf69235a54ebf0809593c1964bb10fff0ea60"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/README.md",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/README.md",
+    "kind": "research",
+    "sha256": "21dbee04707a3dd623a76ddd16710ff4f0eb44cfdb8dd9cb22d4cc7f8ac32194"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/matrix.md",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/matrix.md",
+    "kind": "research",
+    "sha256": "5316b17b79bed04545d1b2ab2f1c6be2dcb5c58f55659a08461fb4355e850f8b"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round2-geometry-2026-10-01/02-regional-reports.md",
+    "destination": "testing/evals/common/research/research/round2-geometry-2026-10-01/02-regional-reports.md",
+    "kind": "research",
+    "sha256": "c29afd030535e507fb48227754245655d46efce383064ddd3a9a7ccbe040817c"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round2-geometry-2026-10-01/03-telegram-experts.md",
+    "destination": "testing/evals/common/research/research/round2-geometry-2026-10-01/03-telegram-experts.md",
+    "kind": "research",
+    "sha256": "ac6bd07b1de526f8794f6d5fa3c58e56c78cc4165dd61aa25e1f2ae9f28b3806"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round2-geometry-2026-10-01/critic-verdicts.md",
+    "destination": "testing/evals/common/research/research/round2-geometry-2026-10-01/critic-verdicts.md",
+    "kind": "research",
+    "sha256": "1fe07cf11066719d54e41f5e4d76856bada25355d405456be8bc7a47ed56d330"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round2-geometry-2026-10-01/proposals.md",
+    "destination": "testing/evals/common/research/research/round2-geometry-2026-10-01/proposals.md",
+    "kind": "research",
+    "sha256": "da3e6b17d0dcaad81d854465929c8bec76c9ea0ef266050ea8f79966e6299288"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round2-geometry-2026-10-01/defense.md",
+    "destination": "testing/evals/common/research/research/round2-geometry-2026-10-01/defense.md",
+    "kind": "research",
+    "sha256": "8c013e979331871621364358559987b81ba79a0dd522e005da38896a755206f8"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round2-geometry-2026-10-01/01-reshu-ege.md",
+    "destination": "testing/evals/common/research/research/round2-geometry-2026-10-01/01-reshu-ege.md",
+    "kind": "research",
+    "sha256": "5ede15944ecba377df08bcc0d45cb5f716a667efefa11153027c472664b0e141"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round2-geometry-2026-10-01/04-schools-methodists.md",
+    "destination": "testing/evals/common/research/research/round2-geometry-2026-10-01/04-schools-methodists.md",
+    "kind": "research",
+    "sha256": "81d7e340bc9b99c0786a44cbfc27e177607b15d2e7b688cc9c891115ee2faf39"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round2-geometry-2026-10-01/brief.md",
+    "destination": "testing/evals/common/research/research/round2-geometry-2026-10-01/brief.md",
+    "kind": "research",
+    "sha256": "f2d2d44671d4d64790a5250aa16653856ea71b845c6be6294e26547e388193e5"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/matrix.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/matrix.py",
+    "kind": "research",
+    "sha256": "08cf308949c57da9d89ff6bc0256a624ff4a4bd0b73a52b17020bb68afc404ca"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/summary.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/summary.py",
+    "kind": "research",
+    "sha256": "e56d83e9f36b9db10290c54fc6d75b8e38d75ca71b90501126caeab4fdf67a6b"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/compare.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/compare.py",
+    "kind": "research",
+    "sha256": "d5b7c1f296487d2201089cb8a26e82bb8dcd87a05fa5d49f2a149503ac9a5835"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/wsl/run_evals.sh",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/wsl/run_evals.sh",
+    "kind": "research",
+    "sha256": "037e85d09fd7649a44e6667d954e1f4fbeb62d243bf1c6e63e65ac8c93f3099f"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/wsl/chain_deploy_and_run.sh",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/wsl/chain_deploy_and_run.sh",
+    "kind": "research",
+    "sha256": "fef9c0ed88815f91882012d038d86654806434d7ed1fcc643b7e845b83507cb6"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/reader/reader_exp.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/reader/reader_exp.py",
+    "kind": "research",
+    "sha256": "3e0e796ffb8be82214dd6babf223a45a0a15240ca93e356cfce17d8e3230e3a1"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/reader/places.json",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/reader/places.json",
+    "kind": "research",
+    "sha256": "0eb33321e9a3c3de2beab599099f48656f90622d7d2bf4176b71e9515d19da31"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/reader/score.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/reader/score.py",
+    "kind": "research",
+    "sha256": "dea0333a60ebae4008fd95de3d1cc9e7ab64c7cf411f0d74fb18f33e30c5588a"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/reshu/maxscores.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/reshu/maxscores.py",
+    "kind": "research",
+    "sha256": "d007f7885a498bc5395562faa0658f3b2644a13ccc6ff5d19783d0d9160370ba"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/reshu/build_evals.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/reshu/build_evals.py",
+    "kind": "research",
+    "sha256": "ea986961218617214a778822e0e866717e7ef02e883e584801064d552e6804e7"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/reshu/fetch_dedupe.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/reshu/fetch_dedupe.py",
+    "kind": "research",
+    "sha256": "0e82bc85a451041491cf617bd17208ee135091a17bf4b2f3454159af7e900784"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/reshu/verification.md",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/reshu/verification.md",
+    "kind": "research",
+    "sha256": "a41a583a6a65395d3c7ac80107cd5b6ac3cad9c7fc97c34780ada84119264909"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/reshu/parse_expert.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/reshu/parse_expert.py",
+    "kind": "research",
+    "sha256": "70aa71d5d3ad10e8be9e6328d8610feefd805370230090694629d318d576a02c"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/reshu/manifest-keep-18.json",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/reshu/manifest-keep-18.json",
+    "kind": "research",
+    "sha256": "a9d1d6850d29df8c92a6ee4c3950deeadf89a945d93a5371ebc1e0fa0ae0d4f2"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/reshu/manifest-keep-14.json",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/reshu/manifest-keep-14.json",
+    "kind": "research",
+    "sha256": "8a7921247dd0598e1a1c961cb048490e8b9a45d629ab4aaed666e92794b1bef8"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/reshu/make_cards.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/reshu/make_cards.py",
+    "kind": "research",
+    "sha256": "d081965a8595d692b0269b764fca720c9e8af2fcb240d952f968888c76bbba4d"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/reshu/manifest-keep-15.json",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/reshu/manifest-keep-15.json",
+    "kind": "research",
+    "sha256": "c95e64a1905b7861e904f805075eed1e736dd9e1f4605f4c033112cfb3bdc5c3"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/pdf/build_report_0210.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/pdf/build_report_0210.py",
+    "kind": "research",
+    "sha256": "50fcf44af36dd91c692e0f8f87c57239f8d8e0b98c010ad025d505637b65a1ca"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/pdf/build_errors_pdf.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/pdf/build_errors_pdf.py",
+    "kind": "research",
+    "sha256": "8530ba2cbdfc682bd0f3867d7b861bc5063b1112e5ed86ebf49be287267f7d65"
+  },
+  {
+    "source": "tasks/common/hypotheses/research/round5-reader-2026-10-03/tools/pdf/build_overview.py",
+    "destination": "testing/evals/common/research/research/round5-reader-2026-10-03/tools/pdf/build_overview.py",
+    "kind": "research",
+    "sha256": "f7f88bb69c9e01fad8cfd189d44c1e5cc91bdee4c9499b8f08fd03d20359d219"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/orient_prompt.md",
+    "destination": "legacy/pipeline/common/prompts/orient_prompt.md",
+    "kind": "archive",
+    "sha256": "812a4e2385a1c59c1104962a70df84b38d241986f1def81457985bc29349e5c0"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/structure_prompt.md",
+    "destination": "legacy/pipeline/common/prompts/structure_prompt.md",
+    "kind": "archive",
+    "sha256": "f7e0afd4b16254600d2cb32203deaa9d2ffad38ca57fc157fed8a488e91ee07f"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/reread_doubt_prompt.md",
+    "destination": "legacy/pipeline/common/prompts/reread_doubt_prompt.md",
+    "kind": "archive",
+    "sha256": "0d7e5aa428fae7b81fb293187695722daca3f8d34bd709249ff2ffe1c2bc233b"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/ocr.md",
+    "destination": "legacy/pipeline/common/prompts/ocr.md",
+    "kind": "archive",
+    "sha256": "37149792f564f8e3587174d2dfaa079b6d3ffbf0a148f661eae026d2ae2e43a2"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/layout_text_prompt.md",
+    "destination": "legacy/pipeline/common/prompts/layout_text_prompt.md",
+    "kind": "archive",
+    "sha256": "fd0c27573dc3a2dc4829c814b00e5db6ce4a0a754f468b312d6bd56e3858daf4"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/layout_prompt.md",
+    "destination": "legacy/pipeline/common/prompts/layout_prompt.md",
+    "kind": "archive",
+    "sha256": "d2710e1baf2a921f592427850c4650bc995ccd05e82fea37f64a46e597ccebfb"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/repair_json_suffix.md",
+    "destination": "legacy/pipeline/common/prompts/repair_json_suffix.md",
+    "kind": "archive",
+    "sha256": "5eaefb5756be83af2e4b1d2c833c9094989b90c60a3e8a16e73b16f17e13057d"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/ocr_notation_prompt.md",
+    "destination": "legacy/pipeline/common/prompts/ocr_notation_prompt.md",
+    "kind": "archive",
+    "sha256": "a403faf22c925d43bac495e6306a2b7944ac1d3ab4803f0533c73ce27eda8d88"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/repair_response_prefix.md",
+    "destination": "legacy/pipeline/common/prompts/repair_response_prefix.md",
+    "kind": "archive",
+    "sha256": "82b6f7f5f071994946f567337e120b3b032284977e46c14c50f143e21188a745"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/main.md",
+    "destination": "legacy/pipeline/common/prompts/main.md",
+    "kind": "archive",
+    "sha256": "707bbbb70647516b5e3c3448de16587721fed613c67cbfa3d1af53d127ca4e5b"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/analysis.md",
+    "destination": "legacy/pipeline/common/prompts/analysis.md",
+    "kind": "archive",
+    "sha256": "227b239ad2b257fdc87c6b32628cbe61248f4bfd3425a443b89124d2ad068dae"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/repair_json_prefix.md",
+    "destination": "legacy/pipeline/common/prompts/repair_json_prefix.md",
+    "kind": "archive",
+    "sha256": "28213172c4826a755ddd470070be0752017cf2dca6134ac9c41609234d261b8f"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/repair_transcript_prefix.md",
+    "destination": "legacy/pipeline/common/prompts/repair_transcript_prefix.md",
+    "kind": "archive",
+    "sha256": "21c7b4cbe1619111fde7480fa9c9ff511f303b4efa8bc676d20c13354fd3b5c7"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/grading.md",
+    "destination": "legacy/pipeline/common/prompts/grading.md",
+    "kind": "archive",
+    "sha256": "1241d778f3e9c63c6b89c50f96e1e53ec48739c2fe3de017292c4da0eb25f45c"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/resolve_prompt.md",
+    "destination": "legacy/pipeline/common/prompts/resolve_prompt.md",
+    "kind": "archive",
+    "sha256": "4f9e38eb2858ea535d0f1155c9830e32e4723b30440c10cf95d8ac2d0511c3f6"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/doubt_prompt.md",
+    "destination": "legacy/pipeline/common/prompts/doubt_prompt.md",
+    "kind": "archive",
+    "sha256": "3dde4f755b3e6ca9d3798906270bfbcdb9057ebc00c484c95013b21dc6211425"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/response-format.md",
+    "destination": "legacy/pipeline/common/prompts/response-format.md",
+    "kind": "archive",
+    "sha256": "2b7f15b62994c2a455bbe45b5a7c0a103f918ad5f8fcd4bd0497f1f68aeb300e"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/reader_prompt.md",
+    "destination": "legacy/pipeline/common/prompts/reader_prompt.md",
+    "kind": "archive",
+    "sha256": "5bd396e8202ccc93a4063bdd922c254add5cca0551b1955bb51905b4778ce5e1"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/adapter.md",
+    "destination": "legacy/pipeline/common/prompts/adapter.md",
+    "kind": "archive",
+    "sha256": "e889357fa56b3cff82da461cbdf4cb5b4f1743ed948440f704855a026bd02d68"
+  },
+  {
+    "source": "tasks/common/legacy_prompts/prepared_adapter.md",
+    "destination": "legacy/pipeline/common/prompts/prepared_adapter.md",
+    "kind": "archive",
+    "sha256": "410a8ada99439a5b2376acaf22d76912657e0a2bbb64111f90edf15bfa816e4f"
+  },
+  {
+    "source": "tasks/14/prompts/.gitkeep",
+    "destination": "pipeline/14/prompts/.gitkeep",
+    "kind": "active",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tasks/14/prompts/analysis_specialties.md",
+    "destination": "pipeline/14/prompts/analysis_specialties.md",
+    "kind": "active",
+    "sha256": "eac97bb6dd4a61ecfbee6bb96fac331e74a88d054da36a0aafd60a10532dfa19"
+  },
+  {
+    "source": "tasks/14/prompts/ocr_specialties.md",
+    "destination": "pipeline/14/prompts/ocr_specialties.md",
+    "kind": "active",
+    "sha256": "6dd36d7717a90838ffe07156c7d902bdce493d3f0b5d91be695611d964ae7bf9"
+  },
+  {
+    "source": "tasks/14/prompts/criteria.md",
+    "destination": "pipeline/14/prompts/criteria.md",
+    "kind": "active",
+    "sha256": "987833d8e62c33549eb42695e80265d52793797172dad5baff7cb20fc37a8035"
+  },
+  {
+    "source": "tasks/14/contracts/ocr_contract.py",
+    "destination": "pipeline/14/contracts/ocr_contract.py",
+    "kind": "active",
+    "sha256": "393f1d1767d75f8087ec3d4c161b9184cc2dafba5e9cd6b8bd501d4d0297a663",
+    "preserved_at": "legacy/pipeline/14/contracts/ocr_contract.py",
+    "new_sha256": "2234f90be74f67f030070087b693352f1ca39942b188a22e0844673116066193"
+  },
+  {
+    "source": "tasks/14/hypotheses/.gitkeep",
+    "destination": "testing/evals/14/research/.gitkeep",
+    "kind": "research",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tasks/14/hypotheses/README.md",
+    "destination": "testing/evals/14/research/README.md",
+    "kind": "research",
+    "sha256": "33f71b43a01bae9588845fa9c2a70d432dfd0385ea155ac99a6ae01b8ebfcd09",
+    "preserved_at": "legacy/pipeline/14/hypotheses/README.md",
+    "new_sha256": "cdf23f4bc53389b7976558e98d4b46d7f927c41ca8620649eda49e5375922ff1"
+  },
+  {
+    "source": "tasks/14/legacy_prompts/ocr_specialties.md",
+    "destination": "legacy/pipeline/14/prompts/ocr_specialties.md",
+    "kind": "archive",
+    "sha256": "2966ba945c0a18e453a3ddc8194f81b48108e94b5d6bdc7c414a17688ac1f2b8"
+  },
+  {
+    "source": "tasks/14/README.md",
+    "destination": "legacy/pipeline/14/README.md",
+    "kind": "archive",
+    "sha256": "c8d8f409af301615852e9299c4069fd4128163d279e0a3385cee015b9e998f83"
+  },
+  {
+    "source": "tasks/14/evals",
+    "destination": "legacy/pipeline/14/evals",
+    "kind": "historical_link",
+    "link": "../../Testing/evals/14"
+  },
+  {
+    "source": "tasks/15/prompts/.gitkeep",
+    "destination": "pipeline/15/prompts/.gitkeep",
+    "kind": "active",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tasks/15/prompts/analysis_specialties.md",
+    "destination": "pipeline/15/prompts/analysis_specialties.md",
+    "kind": "active",
+    "sha256": "c3671ecf97a244d6393f0b07ca5e9e8cd5a62d842acd368d706fa5f466db0bd5"
+  },
+  {
+    "source": "tasks/15/prompts/ege_status.md",
+    "destination": "pipeline/15/prompts/ege_status.md",
+    "kind": "active",
+    "sha256": "167cf9ff3e554130108ceb7919ecf1fb8df0dd4c0d73f9c08344e09af10ec0c9"
+  },
+  {
+    "source": "tasks/15/prompts/ocr_specialties.md",
+    "destination": "pipeline/15/prompts/ocr_specialties.md",
+    "kind": "active",
+    "sha256": "ba0530f4b10dcccc80004355a1715ffa09c5273f7e877186906b7968d943475e"
+  },
+  {
+    "source": "tasks/15/prompts/criteria.md",
+    "destination": "pipeline/15/prompts/criteria.md",
+    "kind": "active",
+    "sha256": "bb4acae6347133c8fc4e998416a4883a99b622d98a42403371a94efd1b692872"
+  },
+  {
+    "source": "tasks/15/contracts/ocr_contract.py",
+    "destination": "pipeline/15/contracts/ocr_contract.py",
+    "kind": "active",
+    "sha256": "036e0f7893ec827c03a775ad13de1351898960b8c5ebef8111f0b81a5888d1fc",
+    "preserved_at": "legacy/pipeline/15/contracts/ocr_contract.py",
+    "new_sha256": "80b0634c053cf5476fba0f93bd7d49afdcd9446d0e23266c971737251ac7e729"
+  },
+  {
+    "source": "tasks/15/hypotheses/popular_mistakes-before-proof-rules.md",
+    "destination": "testing/evals/15/research/popular_mistakes-before-proof-rules.md",
+    "kind": "research",
+    "sha256": "2f9113e1270c5011d45f546b0ad4e35dcdf4b4d483fc1e46cff296cd66a6860a"
+  },
+  {
+    "source": "tasks/15/hypotheses/popular_mistakes-staged-proposal.md",
+    "destination": "testing/evals/15/research/popular_mistakes-staged-proposal.md",
+    "kind": "research",
+    "sha256": "9427e6fbad8a152efec2724f7f416218e1e0a18f876a7d2c7e33504b2521f705"
+  },
+  {
+    "source": "tasks/15/hypotheses/.gitkeep",
+    "destination": "testing/evals/15/research/.gitkeep",
+    "kind": "research",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tasks/15/hypotheses/popular_mistakes-proof-rules-16-10.md",
+    "destination": "testing/evals/15/research/popular_mistakes-proof-rules-16-10.md",
+    "kind": "research",
+    "sha256": "c3671ecf97a244d6393f0b07ca5e9e8cd5a62d842acd368d706fa5f466db0bd5"
+  },
+  {
+    "source": "tasks/15/hypotheses/README.md",
+    "destination": "testing/evals/15/research/README.md",
+    "kind": "research",
+    "sha256": "fe57a143a14a56b38634f3c69a9d72ff172ca8a9bcb767a090545a61769a2ce9"
+  },
+  {
+    "source": "tasks/15/legacy_prompts/ocr_specialties.md",
+    "destination": "legacy/pipeline/15/prompts/ocr_specialties.md",
+    "kind": "archive",
+    "sha256": "76fd45974bddce59d4bb667ffcbce7bfecba3c4af3b56672d5ba786c10f8ed0c"
+  },
+  {
+    "source": "tasks/15/README.md",
+    "destination": "legacy/pipeline/15/README.md",
+    "kind": "archive",
+    "sha256": "455a3ad10a2abb3b1f9806d2901a164e6d4d0c2c69a6308281ff01fa91fb7ff4"
+  },
+  {
+    "source": "tasks/15/evals",
+    "destination": "legacy/pipeline/15/evals",
+    "kind": "historical_link",
+    "link": "../../Testing/evals/15"
+  },
+  {
+    "source": "tasks/16/prompts/analysis_specialties.md",
+    "destination": "pipeline/16/prompts/analysis_specialties.md",
+    "kind": "active",
+    "sha256": "a1da2a11fa6bdbd3ba25678c9dc36645b98deaf000ef5f691f5d5f10a6e6cc24"
+  },
+  {
+    "source": "tasks/16/prompts/ocr_specialties.md",
+    "destination": "pipeline/16/prompts/ocr_specialties.md",
+    "kind": "active",
+    "sha256": "49626698140128c31d731485f4d1e5b9b0d85b12b6a03770d51808811b797bb0"
+  },
+  {
+    "source": "tasks/16/prompts/criteria.md",
+    "destination": "pipeline/16/prompts/criteria.md",
+    "kind": "active",
+    "sha256": "ebfc4e1afc0fc966c3afd03c94221949522346c5bd8824fb09a92087fb0b748a"
+  },
+  {
+    "source": "tasks/16/contracts/ocr_contract.py",
+    "destination": "pipeline/16/contracts/ocr_contract.py",
+    "kind": "active",
+    "sha256": "d6e4a7852eb1f20534bf8429b3f975a235fd25614509310de079a642dcea7617",
+    "preserved_at": "legacy/pipeline/16/contracts/ocr_contract.py",
+    "new_sha256": "60cabb83baeccc7c5107282d98183affdcfe283456b2d04770b67aff6b5ddbe5"
+  },
+  {
+    "source": "tasks/16/hypotheses/history.md",
+    "destination": "testing/evals/16/research/history.md",
+    "kind": "research",
+    "sha256": "24368470b126c8c1a2a820bc3ae71b1becdde5884e7546432094e1b84a3f22a6",
+    "preserved_at": "legacy/pipeline/16/hypotheses/history.md",
+    "new_sha256": "b24a606943da7e143d680a90c674580c5ec5f3c5e6d5cb2eed02b67a81113309"
+  },
+  {
+    "source": "tasks/16/hypotheses/README.md",
+    "destination": "testing/evals/16/research/README.md",
+    "kind": "research",
+    "sha256": "622bfb35b337107343e5298535ecdfd043fbeffe2ec48838c1d6c4ec9a456bee",
+    "preserved_at": "legacy/pipeline/16/hypotheses/README.md",
+    "new_sha256": "993056c71573e76c16a679f671f5e9baea24aa115cb6782dc30bb213b481b631"
+  },
+  {
+    "source": "tasks/16/legacy_prompts/ocr_specialties.md",
+    "destination": "legacy/pipeline/16/prompts/ocr_specialties.md",
+    "kind": "archive",
+    "sha256": "a3f4ed62a8a6f834584368b3a7a191cfb52acd4579e98710ef1cf2b3db084354"
+  },
+  {
+    "source": "tasks/16/README.md",
+    "destination": "legacy/pipeline/16/README.md",
+    "kind": "archive",
+    "sha256": "0be4120f3c170d7f9d34aa7ea1bafc300ad64e7979e1ec1090ff85430186bb2a"
+  },
+  {
+    "source": "tasks/16/evals",
+    "destination": "legacy/pipeline/16/evals",
+    "kind": "historical_link",
+    "link": "../../Testing/evals/16"
+  },
+  {
+    "source": "tasks/17/prompts/.gitkeep",
+    "destination": "pipeline/17/prompts/.gitkeep",
+    "kind": "active",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tasks/17/prompts/analysis_specialties.md",
+    "destination": "pipeline/17/prompts/analysis_specialties.md",
+    "kind": "active",
+    "sha256": "564f497e83e24f27f43fca7193ca2dab208102d359ba230b3fdf7409e6297078"
+  },
+  {
+    "source": "tasks/17/prompts/ocr_specialties.md",
+    "destination": "pipeline/17/prompts/ocr_specialties.md",
+    "kind": "active",
+    "sha256": "31c929bfcc7793f9cfc77dcd0b88eae39f120636c79060fc3fef2f7eb75fc316"
+  },
+  {
+    "source": "tasks/17/prompts/criteria.md",
+    "destination": "pipeline/17/prompts/criteria.md",
+    "kind": "active",
+    "sha256": "f111e2785c796429a80f3056689bd1687953b98a08555973b84d122984a11bf4"
+  },
+  {
+    "source": "tasks/17/contracts/ocr_contract.py",
+    "destination": "pipeline/17/contracts/ocr_contract.py",
+    "kind": "active",
+    "sha256": "60a4c76f1f2482edaa630c82c5cf40e1f988879046a6475fccdba41ada268bae",
+    "preserved_at": "legacy/pipeline/17/contracts/ocr_contract.py",
+    "new_sha256": "8c1f2bf61dc9df537a5ac1a7132dfe2dc0a6a64a0eb0eb4facc8268833a05137"
+  },
+  {
+    "source": "tasks/17/hypotheses/.gitkeep",
+    "destination": "testing/evals/17/research/.gitkeep",
+    "kind": "research",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tasks/17/hypotheses/README.md",
+    "destination": "testing/evals/17/research/README.md",
+    "kind": "research",
+    "sha256": "8e64e5410543e387ed82423555b0293293185c263a12958cf1c1c72209198790"
+  },
+  {
+    "source": "tasks/17/legacy_prompts/ocr_specialties.md",
+    "destination": "legacy/pipeline/17/prompts/ocr_specialties.md",
+    "kind": "archive",
+    "sha256": "1dbbba2f9933a7cf8913070752166abf8ed5dc407db12e512a77bad5f7d71652"
+  },
+  {
+    "source": "tasks/17/README.md",
+    "destination": "legacy/pipeline/17/README.md",
+    "kind": "archive",
+    "sha256": "d0d2d1115ee0457afdd6fcd83468dae99dbf021915a81c9336708e96dee2724c"
+  },
+  {
+    "source": "tasks/17/evals",
+    "destination": "legacy/pipeline/17/evals",
+    "kind": "historical_link",
+    "link": "../../Testing/evals/17"
+  },
+  {
+    "source": "tasks/18/prompts/.gitkeep",
+    "destination": "pipeline/18/prompts/.gitkeep",
+    "kind": "active",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tasks/18/prompts/analysis_specialties.md",
+    "destination": "pipeline/18/prompts/analysis_specialties.md",
+    "kind": "active",
+    "sha256": "5c60f95214f86bbd7a7d8412fb4f2998079793bf8bd4bdb4845dc5c3314054a7"
+  },
+  {
+    "source": "tasks/18/prompts/ege_status.md",
+    "destination": "pipeline/18/prompts/ege_status.md",
+    "kind": "active",
+    "sha256": "e0770443bec896505374096cb14f85fa83b6c8a9c30c39eed2ca29550ebff2b6"
+  },
+  {
+    "source": "tasks/18/prompts/ocr_specialties.md",
+    "destination": "pipeline/18/prompts/ocr_specialties.md",
+    "kind": "active",
+    "sha256": "f60ff87d634036f050b0175c752698b56bd71602a2ad60d82003ad1d1c1aca98"
+  },
+  {
+    "source": "tasks/18/prompts/criteria.md",
+    "destination": "pipeline/18/prompts/criteria.md",
+    "kind": "active",
+    "sha256": "8bba61ebd75b09bdc94de6b44dbaabde1f39b163ba8bcfce61c9872a804dfa53"
+  },
+  {
+    "source": "tasks/18/contracts/ocr_contract.py",
+    "destination": "pipeline/18/contracts/ocr_contract.py",
+    "kind": "active",
+    "sha256": "f3125ff99a1584ace6ba472beb151e7d012ebb5f37a1cb23ac7ec08f8351a679",
+    "preserved_at": "legacy/pipeline/18/contracts/ocr_contract.py",
+    "new_sha256": "dc6c1f55345f936c5813f348f69f629879cc311609866925e0208da63757c535"
+  },
+  {
+    "source": "tasks/18/hypotheses/popular_mistakes-before-proof-rules.md",
+    "destination": "testing/evals/18/research/popular_mistakes-before-proof-rules.md",
+    "kind": "research",
+    "sha256": "4992112040e0bfa98a120e1be92a59dca854e1d7d231d0ce147fd0507975447d"
+  },
+  {
+    "source": "tasks/18/hypotheses/.gitkeep",
+    "destination": "testing/evals/18/research/.gitkeep",
+    "kind": "research",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tasks/18/hypotheses/popular_mistakes-proof-rules-16-10.md",
+    "destination": "testing/evals/18/research/popular_mistakes-proof-rules-16-10.md",
+    "kind": "research",
+    "sha256": "23c7255299d2666f7adc37d6127496be54cd37cffb835ca52c5b67145642ad45"
+  },
+  {
+    "source": "tasks/18/hypotheses/README.md",
+    "destination": "testing/evals/18/research/README.md",
+    "kind": "research",
+    "sha256": "c2ef8c0a8d21d1edf92e64cea732da5750314008570a6447271e8e2f946c5e93"
+  },
+  {
+    "source": "tasks/18/legacy_prompts/ocr_specialties.md",
+    "destination": "legacy/pipeline/18/prompts/ocr_specialties.md",
+    "kind": "archive",
+    "sha256": "d5a0f2e8b83d146211a411cbd1c063b32b0bf6f772d4f63f5eddab8c4adaf2e2"
+  },
+  {
+    "source": "tasks/18/README.md",
+    "destination": "legacy/pipeline/18/README.md",
+    "kind": "archive",
+    "sha256": "28f106c2b83ff7fafad1b9530a4a9da6548c57ff6954e4f62b9b56615f53e5e1"
+  },
+  {
+    "source": "tasks/18/evals",
+    "destination": "legacy/pipeline/18/evals",
+    "kind": "historical_link",
+    "link": "../../Testing/evals/18"
+  },
+  {
+    "source": "tasks/19/prompts/.gitkeep",
+    "destination": "pipeline/19/prompts/.gitkeep",
+    "kind": "active",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tasks/19/prompts/analysis_specialties.md",
+    "destination": "pipeline/19/prompts/analysis_specialties.md",
+    "kind": "active",
+    "sha256": "10aaf22c2859b8951910aa806efcbb5dfd6483f5f0e96331074a8d98dd4bf894"
+  },
+  {
+    "source": "tasks/19/prompts/ocr_specialties.md",
+    "destination": "pipeline/19/prompts/ocr_specialties.md",
+    "kind": "active",
+    "sha256": "e1fc171a6112b8b672fdca4de35a7e21282bba43083638fff324a2e64f59bd63"
+  },
+  {
+    "source": "tasks/19/prompts/criteria.md",
+    "destination": "pipeline/19/prompts/criteria.md",
+    "kind": "active",
+    "sha256": "7fa87503476184783a1474dfbb78a69e12f9d5366a96c83878650813adc74b6a"
+  },
+  {
+    "source": "tasks/19/contracts/ocr_contract.py",
+    "destination": "pipeline/19/contracts/ocr_contract.py",
+    "kind": "active",
+    "sha256": "1aa8fdbbd30ae292169a6e57c361c0927abe0c0f24b1bed176373a18a7479400",
+    "preserved_at": "legacy/pipeline/19/contracts/ocr_contract.py",
+    "new_sha256": "f584a9226a92b1ee40672e94206e332dcfa2c47f8da617f8d74dbd74d0295cc1"
+  },
+  {
+    "source": "tasks/19/hypotheses/.gitkeep",
+    "destination": "testing/evals/19/research/.gitkeep",
+    "kind": "research",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tasks/19/hypotheses/README.md",
+    "destination": "testing/evals/19/research/README.md",
+    "kind": "research",
+    "sha256": "1963177c8265324994e3fadaf6ddec67d02ce26a01c8f5beb73501a58b622bd1"
+  },
+  {
+    "source": "tasks/19/legacy_prompts/ocr_specialties.md",
+    "destination": "legacy/pipeline/19/prompts/ocr_specialties.md",
+    "kind": "archive",
+    "sha256": "f8f7abb68f31e4c2f4de905dcad029358647bc8989058c1ef7663d56d29a6a2f"
+  },
+  {
+    "source": "tasks/19/README.md",
+    "destination": "legacy/pipeline/19/README.md",
+    "kind": "archive",
+    "sha256": "ae520e6b1bf0e4c8d9f40501fbc6a88b102a474a3c38ed51dc5c508a3d1fb66e"
+  },
+  {
+    "source": "tasks/19/evals",
+    "destination": "legacy/pipeline/19/evals",
+    "kind": "historical_link",
+    "link": "../../Testing/evals/19"
+  },
+  {
+    "source": "tasks/20/prompts/.gitkeep",
+    "destination": "pipeline/20/prompts/.gitkeep",
+    "kind": "active",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tasks/20/prompts/analysis_specialties.md",
+    "destination": "pipeline/20/prompts/analysis_specialties.md",
+    "kind": "active",
+    "sha256": "070e8d30b1b1d5856ef23d6919a2df52a9db8b7a366260bbadf989dd0baa2725"
+  },
+  {
+    "source": "tasks/20/prompts/ocr_specialties.md",
+    "destination": "pipeline/20/prompts/ocr_specialties.md",
+    "kind": "active",
+    "sha256": "180ee2c2803d586ee2ec944b68f40d4e84917802e60b5dbf0cc4fa2a79e46850"
+  },
+  {
+    "source": "tasks/20/prompts/criteria.md",
+    "destination": "pipeline/20/prompts/criteria.md",
+    "kind": "active",
+    "sha256": "8abb6bcf0036882640dd19c69335e17aec5df7cfe7c1ebfd0006cb9b2289330d"
+  },
+  {
+    "source": "tasks/20/contracts/ocr_contract.py",
+    "destination": "pipeline/20/contracts/ocr_contract.py",
+    "kind": "active",
+    "sha256": "6d9fa49c3f8aec39debf51db1b988ecd6dda467b6a7fb45c6305353278568702",
+    "preserved_at": "legacy/pipeline/20/contracts/ocr_contract.py",
+    "new_sha256": "849cff7f5c49fbc07d8a5fc53922fed3ffb9cf3a142698a93862fc4821edf22f"
+  },
+  {
+    "source": "tasks/20/hypotheses/.gitkeep",
+    "destination": "testing/evals/20/research/.gitkeep",
+    "kind": "research",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "source": "tasks/20/hypotheses/criteria-before-softening.md",
+    "destination": "testing/evals/20/research/criteria-before-softening.md",
+    "kind": "research",
+    "sha256": "8abb6bcf0036882640dd19c69335e17aec5df7cfe7c1ebfd0006cb9b2289330d"
+  },
+  {
+    "source": "tasks/20/hypotheses/README.md",
+    "destination": "testing/evals/20/research/README.md",
+    "kind": "research",
+    "sha256": "5a93b75ea5c34a0e68ddc1739df7fd9b485a366962ec6ccc0ab2b312ff9e343c"
+  },
+  {
+    "source": "tasks/20/hypotheses/criteria-softening-tested-16-10.md",
+    "destination": "testing/evals/20/research/criteria-softening-tested-16-10.md",
+    "kind": "research",
+    "sha256": "603ed0acf98838663b234ed5e1798ff69989d3b40016c633c04cb6b18fb3827f"
+  },
+  {
+    "source": "tasks/20/hypotheses/criteria-softening-proposal.md",
+    "destination": "testing/evals/20/research/criteria-softening-proposal.md",
+    "kind": "research",
+    "sha256": "12751e5945d3d11676d062275ff61c64f00dc173aa6fa6826030b4f4b5482479"
+  },
+  {
+    "source": "tasks/20/legacy_prompts/ocr_specialties.md",
+    "destination": "legacy/pipeline/20/prompts/ocr_specialties.md",
+    "kind": "archive",
+    "sha256": "0e388c8ea50326c355c1bdcd63f9cbee6d6a2fba71b297b5e36cd5449cf9e11b"
+  },
+  {
+    "source": "tasks/20/README.md",
+    "destination": "legacy/pipeline/20/README.md",
+    "kind": "archive",
+    "sha256": "9c3fa0ec437c8e218e4445d78a7ee0d7598e1df0b32f1f6bb3dc2f9c52368fa2"
+  },
+  {
+    "source": "tasks/20/evals",
+    "destination": "legacy/pipeline/20/evals",
+    "kind": "historical_link",
+    "link": "../../Testing/evals/20"
+  },
+  {
+    "source": "tasks/AGENTS.md",
+    "destination": "legacy/pipeline/AGENTS.md",
+    "kind": "archive",
+    "sha256": "977d21a54066361473e9468f5b0fc12672b6b73d357cd7c0eb95a02d00336be9"
+  },
+  {
+    "source": "prompts/legacy/stage1_reconstruction.md",
+    "destination": "legacy/pipeline/v1/stage1_reconstruction.md",
+    "kind": "archive",
+    "sha256": "a86b090c7146fa6d675d3db3787dcf945e2024da1907806fc14bf8d2c9b48a50"
+  },
+  {
+    "source": "prompts/legacy/README.md",
+    "destination": "legacy/pipeline/v1/README.md",
+    "kind": "archive",
+    "sha256": "69810c3b8899baf7ac060ad5c995c9676efaef7d5e8da019948d561229064452"
+  },
+  {
+    "source": "prompts/legacy/stage3_grading.md",
+    "destination": "legacy/pipeline/v1/stage3_grading.md",
+    "kind": "archive",
+    "sha256": "125af4d68299eef2d675b9c2b809320ce2a10548b3388a8845ef91c1c436821e"
+  },
+  {
+    "source": "prompts/legacy/stage2_analysis.md",
+    "destination": "legacy/pipeline/v1/stage2_analysis.md",
+    "kind": "archive",
+    "sha256": "e7510050b2724a443e2adbf9ddd7b4e6566197ce6e8790b545e26f714ee5b2d1"
+  },
+  {
+    "source": "prompts/legacy/shared/_handwriting.md",
+    "destination": "legacy/pipeline/v1/shared/_handwriting.md",
+    "kind": "archive",
+    "sha256": "5b2e702859d0cb33545fb0c88244901ce1ba500c4d1a9fc98a64ed4c1d30a25b"
+  },
+  {
+    "source": "prompts/legacy/shared/_notation.md",
+    "destination": "legacy/pipeline/v1/shared/_notation.md",
+    "kind": "archive",
+    "sha256": "8299fa266004f601f9a38ad6d8597216dee9879c6cad9cec7bef5b0534d097f0"
+  },
+  {
+    "source": "prompts/legacy/criteria/18.md",
+    "destination": "legacy/pipeline/v1/criteria/18.md",
+    "kind": "archive",
+    "sha256": "07b1a622a7dc3e0ce53564a0e6da5b4f1b7e9ceee919f043b894d05345f777d6"
+  },
+  {
+    "source": "prompts/legacy/criteria/19.md",
+    "destination": "legacy/pipeline/v1/criteria/19.md",
+    "kind": "archive",
+    "sha256": "44664cbb4252b2afd8e0c28434abc35fc18a5d77e3cd78ffceabdeb57874d9b5"
+  },
+  {
+    "source": "prompts/legacy/criteria/16.md",
+    "destination": "legacy/pipeline/v1/criteria/16.md",
+    "kind": "archive",
+    "sha256": "6b91dbf47c735f966f033b484efe7a82bb80d468808d84e9edcb90ed6ad7a424"
+  },
+  {
+    "source": "prompts/legacy/criteria/13.md",
+    "destination": "legacy/pipeline/v1/criteria/13.md",
+    "kind": "archive",
+    "sha256": "5338ef33e3c7664a08c0027611aa3d40a798636f18bfc78019f995a910848e6e"
+  },
+  {
+    "source": "prompts/legacy/criteria/17.md",
+    "destination": "legacy/pipeline/v1/criteria/17.md",
+    "kind": "archive",
+    "sha256": "0645a48e2fd7376e0f474670b562455d30c6b0524e1a030946409f49056fbd43"
+  },
+  {
+    "source": "prompts/legacy/criteria/14.md",
+    "destination": "legacy/pipeline/v1/criteria/14.md",
+    "kind": "archive",
+    "sha256": "3118c688d126d04046ecbd2342528e0180ff3424dd5048a83911a332ab587f0d"
+  },
+  {
+    "source": "prompts/legacy/criteria/15.md",
+    "destination": "legacy/pipeline/v1/criteria/15.md",
+    "kind": "archive",
+    "sha256": "f87cc41c867b1769facaa05994c2a24615128151b9dccd34b570a087b23274a5"
+  },
+  {
+    "source": "app/grading/expert_grading.py#expert_grading.md",
+    "destination": "pipeline/common/prompts/expert_grading.md",
+    "kind": "extracted_literal",
+    "sha256": "ca77e3d71b89cd91589d751b5cee0c124a3c1c232770eb158ab7b877f0969860",
+    "preserved_at": "legacy/pipeline/common/prompts-before-layout/expert_grading.md",
+    "new_sha256": "f0bf4197d6df7426b15b73c494ac7f8865248099aafaf2d36d46228b484eca13"
+  },
+  {
+    "source": "app/grading/expert_grading.py#expert_tex_repair.md",
+    "destination": "pipeline/common/prompts/expert_tex_repair.md",
+    "kind": "extracted_literal",
+    "sha256": "f6488f92e12c2173d788c290cea349bded61d9fa31fe0df0cb8f1355effeef3b"
+  }
+]

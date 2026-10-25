@@ -1,0 +1,10 @@
+{
+  "tasks/common/prompts/main.md": "e2a61c6535ec568ebee2e31d21764f34927b3f6d2d6bba38ead513bdda67be3f",
+  "tasks/common/prompts/ocr.md": "89f47bc74d5be88aea7d7974752b6c2c3e787a648a643d1870a95caa9643c2dd",
+  "tasks/common/prompts/analysis.md": "69191a05791836c3ff0f3ae9cadc13a65126b49bfab2755fa7c8751b78468f6a",
+  "tasks/common/prompts/grading.md": "be93af216f5b45f9af00348221ca46fe6974a920d7a2d22a332e9c93bac28652",
+  "tasks/common/prompts/reading.md": "934c724a70f3b48e569236f64f8cae3ee6ecc7993ebb360dad46c2d2c8f99722",
+  "tasks/common/contracts/analysis_contract.py": "992a01ec05ed794e816872df0e20468e5ad76af29ceb1db0cc85d868034fdddd",
+  "tasks/common/contracts/result_contract.py": "314d6e174c227b36328e73384b26a11af2ee58bbeba49884ede011b38bd9df40",
+  "spec.md": "2066b2bb0c8cc61347d80d12eef3baccccfb6584932ee1ee3be6576753714056"
+}

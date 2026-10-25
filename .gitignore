@@ -5,6 +5,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+.testing-local/
 *.egg-info/
 build/
 dist/
@@ -34,26 +35,26 @@ review.html
 # Private local test submission storage
 data/
 
-# Local run artifacts (metrics and reviews are curated under tasks/16/evals/results).
+# Local run artifacts (metrics and reviews are curated under testing/evals/16/results).
 output/evals/
 output/json-examples/
 # Private tutor photos stay local; manifests and evaluation findings are versioned.
-tasks/16/evals/kostyan/raw/
-tasks/16/evals/kostyan/assets/
+testing/evals/16/kostyan/raw/
+testing/evals/16/kostyan/assets/
 
 # Local deterministic TeX validator dependencies; npm ci recreates these.
 node_modules/
 
 # Local testing application: generated dependencies, credentials, database evidence.
-Testing/App/backend/runtime/
-Testing/App/backend/build/
-Testing/App/backend/.gradle/
-Testing/App/backend/renderer/**/build/
-Testing/App/backend/renderer/**/.gradle/
-Testing/App/frontend/.next*/
-Testing/App/frontend/*.tsbuildinfo
-Testing/App/frontend/.env*
-!Testing/App/frontend/.env.example
-Testing/App/__pycache__/
-Testing/evals/16/kostyan/raw/
-Testing/evals/16/kostyan/assets/
+testing/app/backend/runtime/
+testing/app/backend/build/
+testing/app/backend/.gradle/
+testing/app/backend/renderer/**/build/
+testing/app/backend/renderer/**/.gradle/
+testing/app/frontend/.next*/
+testing/app/frontend/*.tsbuildinfo
+testing/app/frontend/.env*
+!testing/app/frontend/.env.example
+testing/app/__pycache__/
+testing/evals/16/kostyan/raw/
+testing/evals/16/kostyan/assets/
