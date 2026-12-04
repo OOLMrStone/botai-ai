@@ -36,25 +36,31 @@ review.html
 data/
 
 # Local run artifacts (metrics and reviews are curated under testing/evals/16/results).
-output/evals/
-output/json-examples/
+/project/output/
 # Private tutor photos stay local; manifests and evaluation findings are versioned.
-testing/evals/16/kostyan/raw/
-testing/evals/16/kostyan/assets/
+project/testing/evals/16/kostyan/raw/
+project/testing/evals/16/kostyan/assets/
 
 # Local deterministic TeX validator dependencies; npm ci recreates these.
 node_modules/
 
 # Local testing application: generated dependencies, credentials, database evidence.
-testing/app/backend/runtime/
-testing/app/backend/build/
-testing/app/backend/.gradle/
-testing/app/backend/renderer/**/build/
-testing/app/backend/renderer/**/.gradle/
-testing/app/frontend/.next*/
-testing/app/frontend/*.tsbuildinfo
-testing/app/frontend/.env*
+project/testing/app/backend/runtime/
+project/testing/app/backend/build/
+project/testing/app/backend/.gradle/
+project/testing/app/backend/renderer/**/build/
+project/testing/app/backend/renderer/**/.gradle/
+project/testing/app/frontend/.next*/
+project/testing/app/frontend/*.tsbuildinfo
+project/testing/app/frontend/.env*
 !testing/app/frontend/.env.example
-testing/app/__pycache__/
-testing/evals/16/kostyan/raw/
-testing/evals/16/kostyan/assets/
+project/testing/app/__pycache__/
+
+# Private data in checkouts created before the move to project/.
+/testing/app/backend/runtime/
+/testing/evals/16/kostyan/raw/
+/testing/evals/16/kostyan/assets/
+/output/
+/Testing/App/backend/runtime/
+/Testing/evals/16/kostyan/raw/
+/Testing/evals/16/kostyan/assets/

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сверка OCR · BotAI</title>
+  <link rel="stylesheet" href="/katex/katex.min.css">
+  <script defer src="/katex/katex.min.js"></script>
+  <script defer src="/katex/auto-render.min.js"></script>
+  <script defer src="/app.js"></script>
+  <style>
+    :root{color-scheme:light;--ink:#222237;--muted:#62647a;--line:#e3e3ec;--quiet:#f1f1f7;--accent:#5844c8;--accent-hover:#4734a9;--dark:#1c192b;--paper:#fff;--good:#166451;--focus:#7662e4;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;height:100dvh;display:flex;flex-direction:column;color:var(--ink);background:var(--quiet);font-size:14px}
+    button,select,textarea{font:inherit}
+    button,select{border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:7px 12px;min-height:34px}
+    button{cursor:pointer;font-weight:650}
+    button:hover:enabled{background:#ece9fa}
+    button:disabled{opacity:.48;cursor:default}
+    button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+    [hidden]{display:none!important}
+    h1,h2,p,ol{margin:0}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;padding:12px 24px;background:var(--dark);color:#fff}
+    h1{font-size:20px;letter-spacing:-.035em}
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .brand-mark{background:#b8a9ff;color:#292045;font-size:12px;font-weight:780;letter-spacing:.06em;border-radius:8px;padding:8px 9px}
+    .actions,.nav,.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .nav select{min-width:128px}
+    .count{color:#d4cbea;margin-left:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);flex:1;min-height:0}
+    .panel{min-width:0;min-height:0;display:flex;flex-direction:column}
+    .panel + .panel{border-left:1px solid #d8d7e4;background:var(--paper)}
+    .panel-top{min-height:68px;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);border-bottom:1px solid var(--line)}
+    h2{font-size:16px;letter-spacing:-.015em}
+    .hint{font-size:12px;color:var(--muted);white-space:nowrap}
+    .photo-panel{min-height:0;overflow:auto;flex:1;overscroll-behavior:contain;background:#ebeaf2;padding:20px}
+    .photo-panel img{display:block;height:auto;box-shadow:0 7px 23px #2921401c;max-width:none;margin-inline:auto;background:white}
+    .ref-panel{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
+    .reading{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 22px 30px;flex:1}
+    .reading ol{list-style:none;padding:0;counter-reset:line}
+    .reading li{display:grid;grid-template-columns:25px minmax(0,1fr);column-gap:9px;padding:10px 0;line-height:1.52;border-bottom:1px solid #f0eff5;counter-increment:line}
+    .reading li::before{content:counter(line);color:#7b748c;font-size:11px;text-align:right;font-variant-numeric:tabular-nums;padding-top:2px}
+    .line-content{overflow-wrap:anywhere;overflow-x:auto;min-width:0}
+    .katex-display{margin:.15em 0;text-align:left}
+    .katex{font-size:1.1em}
+    .math-error{color:#9b2848}
+    .edit{border-top:1px solid var(--line);padding:10px 16px 14px;background:#f8f7fc}
+    .edit label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    textarea{display:block;height:clamp(128px,23vh,280px);width:100%;resize:vertical;max-height:36vh;background:var(--paper);border:1px solid #cecade;border-radius:8px;color:var(--ink);padding:9px 11px;line-height:1.45;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+    footer{padding:12px 16px;min-height:60px;background:var(--paper);border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+    #feedback{font-size:13px;color:var(--muted);line-height:1.35}
+    #feedback.error{color:#9b2848}
+    .primary{background:var(--accent);color:white;border-color:var(--accent)}
+    .primary:hover:enabled{background:var(--accent-hover)}
+    .badge{border-radius:99px;background:#efedf7;color:#524a70;white-space:nowrap;padding:5px 9px;font-size:12px}
+    .badge.approved{background:#e8f5ee;color:var(--good)}
+    .badge.almost{background:#fff4dd;color:#745316}
+    .badge.rejected{background:#faedf1;color:#8e2949}
+    .link-button{background:transparent}
+    .mode-link{font-size:12px;color:#d4cbea;text-underline-offset:3px;white-space:nowrap}
+    .mode-link:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+    .astra-review{background:#f8f7fc;border-bottom:1px solid var(--line)}
+    .astra-review summary{padding:9px 16px;cursor:pointer;color:var(--accent-hover);font-weight:650}
+    .astra-review summary:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+    .astra-content{max-height:33dvh;overflow:auto;overscroll-behavior:contain;padding:0 16px 12px;line-height:1.45;overflow-wrap:anywhere}
+    .astra-content h3{font-size:13px;margin:10px 0 4px}
+    .astra-content ul{margin:0;padding-left:18px}
+    .astra-content li + li{margin-top:8px}
+    .astra-content .astra-line{display:block;color:var(--muted);font-size:12px}
+    .verdict-form{padding:10px 16px;background:#f8f7fc;border-top:1px solid var(--line)}
+    .verdict-form fieldset{margin:0 0 8px;padding:0;border:0;min-width:0}
+    .verdict-form legend{font-weight:650;margin-bottom:6px}
+    .choice{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:5px 9px;min-height:32px;cursor:pointer}
+    .choice:has(input:checked){background:#ece9fa;border-color:var(--focus)}
+    .choice input{margin:0;accent-color:var(--accent)}
+    .verdict-form label[for="comment"]{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+    #comment{height:clamp(58px,10vh,92px);min-height:48px;max-height:20vh;font:inherit}
+    @media(max-width:820px){header{padding:10px 12px;gap:8px}.panel-top{padding:10px 12px;flex-wrap:wrap;align-content:center}.panel-top .hint{display:none}.count{font-size:12px}.reading{padding-inline:10px}.photo-panel{padding:10px}}
+    @media(max-width:650px){header{flex-wrap:wrap;min-height:86px}.panel-top{padding:8px;gap:4px;min-height:90px;align-content:space-between}.panel-top .controls{gap:4px}.panel-top .controls button{padding:4px 7px;min-height:30px}.photo-panel{padding:8px}.edit{padding-inline:8px}footer{padding-inline:8px;flex-wrap:wrap}.brand-mark{padding:5px 7px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-mark">BotAI</span><h1>Сверка OCR</h1><a class="mode-link" id="mode-link" href="/?mode=deepseek">Ответы DeepSeek</a></div>
+    <nav class="nav" aria-label="Работы альманаха">
+      <button id="previous" aria-label="Предыдущая работа">←</button>
+      <select id="case" aria-label="Работа"></select>
+      <button id="next" aria-label="Следующая работа">→</button>
+      <span class="count" id="count"></span>
+    </nav>
+  </header>
+  <main class="layout">
+    <section class="panel" aria-labelledby="photo-title">
+      <div class="panel-top">
+        <h2 id="photo-title">Решение ученика</h2>
+        <div class="controls">
+          <button id="page-prev" aria-label="Предыдущая страница">‹</button>
+          <span class="hint" id="pages"></span>
+          <button id="page-next" aria-label="Следующая страница">›</button>
+          <button id="zoom-out" aria-label="Уменьшить">−</button>
+          <button id="zoom-fit" aria-label="Подогнать ширину">100%</button>
+          <button id="zoom-in" aria-label="Увеличить">+</button>
+        </div>
+      </div>
+      <div class="photo-panel" id="viewer"><img id="photo" alt="Письменное решение ученика"></div>
+    </section>
+    <section class="panel" aria-labelledby="ref-title">
+      <div class="panel-top">
+        <h2 id="ref-title">Эталон OCR</h2>
+        <div class="controls">
+          <span class="badge" id="status">Черновик</span>
+          <button id="edit" aria-expanded="false" aria-controls="editor">Редактировать</button>
+        </div>
+      </div>
+      <div class="ref-panel">
+        <details class="astra-review" id="astra-review" hidden>
+          <summary id="astra-summary">Комментарии Astra</summary>
+          <div class="astra-content" id="astra-content"></div>
+        </details>
+        <div class="reading" id="reading"><ol id="lines"></ol></div>
+        <div class="edit" id="editor" hidden>
+          <label for="source">Одна запись на строку. Формулы в $…$ или $$…$$.</label>
+          <textarea id="source" spellcheck="false" autocomplete="off"></textarea>
+        </div>
+      </div>
+      <form id="verdict-form" class="verdict-form" hidden>
+        <fieldset id="choices">
+          <legend>Верно распознано?</legend>
+          <div class="controls">
+            <label class="choice"><input id="yes" type="radio" name="verdict" value="yes">Да</label>
+            <label class="choice"><input id="almost" type="radio" name="verdict" value="almost">Почти</label>
+            <label class="choice"><input id="no" type="radio" name="verdict" value="no">Нет</label>
+          </div>
+        </fieldset>
+        <label for="comment">Комментарий</label>
+        <textarea id="comment" maxlength="6000" placeholder="Что повлияло на решение"></textarea>
+      </form>
+      <footer>
+        <span id="feedback" role="status" aria-live="polite"></span>
+        <div class="actions">
+          <button class="link-button" id="save" hidden>Сохранить черновик</button>
+          <button class="primary" id="approve">Одобрить</button>
+          <button class="primary" id="save-verdict" type="submit" form="verdict-form" hidden>Сохранить вердикт</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
