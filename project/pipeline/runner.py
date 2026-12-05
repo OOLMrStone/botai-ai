@@ -205,7 +205,7 @@ async def reading_step(provider,pipeline,system,data,images,*,step,budget,trace,
         try:
             message=await provider.chat(messages,tools=None,max_output_tokens=65_536,think=True)
         except LLMError as exc:
-            if not retryable(exc):raise
+            if not retryable(exc) or attempt == MAX_ATTEMPTS:raise
             stage_failure(exc,'ocr',attempt,trace,step=step)
             if not isinstance(exc,LLMResponseFormatError):
                 await backoff(attempt)
@@ -213,10 +213,12 @@ async def reading_step(provider,pipeline,system,data,images,*,step,budget,trace,
             messages.append({'role':'user','content':json.dumps({'accepted':False,
                 'errors':[classify(exc,'ocr')['reason_code']]})})
             continue
+        malformed_join = False
         try:
             value=reading_value(message)
             errors=pipeline.reading_errors(value,allow_empty=data['mode']=='strip_reading')
-        except (ValueError,TypeError,KeyError,RecursionError,UnicodeError):
+        except (ValueError,TypeError,KeyError,RecursionError,UnicodeError) as exc:
+            malformed_join = data['mode'] == 'join_reading' and isinstance(exc.__cause__, json.JSONDecodeError)
             errors=['$: invalid_stage_response: expected bounded JSON with reading lines']
         if not errors:errors=await tex_errors(value)
         if not errors and accept is not None:
@@ -225,21 +227,30 @@ async def reading_step(provider,pipeline,system,data,images,*,step,budget,trace,
         if not errors:return value
         error=invalid_response('Не удалось получить полную расшифровку решения',errors)
         stage_failure(error,'ocr',attempt,trace,step=step)
-        if type(message) is dict and not message.get('tool_calls'):messages.append(safe_assistant(message))
+        if attempt == MAX_ATTEMPTS:
+            raise error
+        if not malformed_join and type(message) is dict and not message.get('tool_calls'):
+            messages.append(safe_assistant(message))
         messages.append({'role':'user','content':json.dumps({'accepted':False,'errors':errors[:30]})})
 
 
-async def read_ocr_photos(p,images,provider,*,budget,trace):
+async def read_ocr_photos(p,images,provider,*,budget,trace,on_strip=None,accepted_strips=()):
     """Read strips, merge, resolve uncertainty and freeze TeX before layout."""
     if not images:raise AccessDenied('Solution photographs are required before reading')
     system=reader_instructions(p)
-    readings=[]
+    readings=list(accepted_strips)
+    accepted_positions={(item['photo'],item['strip']) for item in readings}
     for photo,image in enumerate(images,1):
         for number,strip in enumerate(strips(image),1):
+            if (photo,number) in accepted_positions:
+                continue
             reading=await reading_step(provider,p,system,
                 {'mode':'strip_reading','photo':photo,'strip':number,'strip_count':STRIPS},[strip],
                 step=f'ocr.photo.{photo}.strip.{number}',budget=budget,trace=trace)
-            readings.append({'photo':photo,'strip':number,**reading})
+            accepted = {'photo':photo,'strip':number,**reading}
+            readings.append(accepted)
+            if on_strip is not None:
+                on_strip({**accepted, 'lines': accepted['lines'].copy()})
     whole=[enlarged(image) for image in images]
 
     async def accept(source):

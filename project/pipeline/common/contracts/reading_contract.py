@@ -14,7 +14,7 @@ student answer is present. The server copies selected strings without rewriting.
 """
 import json
 
-from pipeline.common.helpers.validation.notation import transcript_errors
+from pipeline.common.helpers.validation.notation import split_group_bracket, transcript_errors
 
 MARKER = '[неразборчиво]'
 
@@ -23,7 +23,8 @@ def validate_reading(value, context=None):
     if type(value) is not dict or set(value) != {'lines'}:
         return ['$: expected only lines']
     lines = value['lines']
-    minimum = 0 if context and context.get('allow_empty') else 1
+    context = context or {}
+    minimum = 0 if context.get('allow_empty') else 1
     if type(lines) is not list or not minimum <= len(lines) <= 2000:
         return ['$.lines: expected 1..2000 reading lines']
     errors = []
@@ -34,6 +35,8 @@ def validate_reading(value, context=None):
             errors.append(path + ': expected nonempty bounded single line')
         else:
             errors.extend(path + ': ' + error for error in transcript_errors(line))
+            if context.get('require_complete_groups') and split_group_bracket(line):
+                errors.append(path + ': split_group_bracket: encode each visible group as one TeX block')
             if '[неразборчиво' in line.replace(MARKER, ''):
                 errors.append(path + ': use exactly [неразборчиво]')
     try:

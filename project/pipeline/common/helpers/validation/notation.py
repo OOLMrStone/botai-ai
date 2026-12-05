@@ -5,6 +5,9 @@ _SCRIPT = re.compile(r'[²³¹ˣ⁰-⁹⁺⁻⁼⁽⁾ⁿ₀-₉]')
 
 
 _FRACTION = re.compile(r'\([^()\n]{1,2000}\)\s*/\s*\([^()\n]{1,2000}\)')
+_BRACKET_PIECES = re.compile(r'[⎡-⎦⎧-⎭]|^\s*[┌│└](?=\s*(?:\$|\\[\[(]))')
+_SINGLE_LEFT_BRACKET = re.compile(r'(?:\\(?:left|[bB]igg?l?)\b\s*)?(?:\[|\\?\{|\\lbrack|\\lbrace)')
+_MATH_FENCES = (('$$', '$$'), ('$', '$'), (r'\(', r'\)'), (r'\[', r'\]'))
 
 
 def math_notation_errors(text: str) -> list[str]:
@@ -19,6 +22,18 @@ def math_notation_errors(text: str) -> list[str]:
     if _FRACTION.search(text):
         errors.append('$: composite_slash_fraction: encode the visible fraction as TeX without changing its terms')
     return errors
+
+
+def split_group_bracket(text: str) -> bool:
+    """Find explicit fragments of a multi-line bracket, not its visual shape."""
+    if _BRACKET_PIECES.search(text):
+        return True
+    value = text.strip()
+    for opener, closer in _MATH_FENCES:
+        if value.startswith(opener) and value.endswith(closer):
+            value = value[len(opener):-len(closer)].strip()
+            break
+    return _SINGLE_LEFT_BRACKET.fullmatch(value) is not None
 
 
 def transcript_errors(text: str) -> list[str]:

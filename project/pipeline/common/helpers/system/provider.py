@@ -13,22 +13,31 @@ from pipeline.common.helpers.system.errors import (LLMBadRequestError, LLMConfig
                              LLMRateLimitError, LLMResponseFormatError, LLMTimeoutError)
 
 log = logging.getLogger(__name__)
+_MODEL_IDENTIFIER = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}')
+_INTERRUPTED_FINISH_REASONS = frozenset({'aborted', 'insufficient_system_resource'})
 
 
 
 def log_usage(kind, completion, started, *, output_limit=None):
-    """Token counts and timing of one model call; never the prompt or the answer."""
+    """Bounded completion metadata and usage; never include prompt or answer text."""
     usage = getattr(completion, 'usage', None)
     details = getattr(usage, 'completion_tokens_details', None)
     finish = completion.choices[0].finish_reason if completion.choices else 'missing_choices'
     finish = finish if type(finish) is str and finish in {
-        'stop', 'length', 'tool_calls', 'content_filter', 'function_call', 'missing_choices'} else 'other'
+        'stop', 'length', 'tool_calls', 'content_filter', 'function_call', 'missing_choices',
+        *_INTERRUPTED_FINISH_REASONS} else 'other'
 
     def count(value):
         return value if type(value) is int and 0 <= value <= 100_000_000 else None
 
+    identities = {
+        'response_model': getattr(completion, 'model', None),
+        'system_fingerprint': getattr(completion, 'system_fingerprint', None),
+    }
     data = {
         'llm_kind': kind,
+        **{key: value if type(value) is str and _MODEL_IDENTIFIER.fullmatch(value) else None
+           for key, value in identities.items()},
         'finish_reason': finish,
         'prompt_tokens': count(getattr(usage, 'prompt_tokens', None)),
         'completion_tokens': count(getattr(usage, 'completion_tokens', None)),
@@ -47,6 +56,10 @@ def require_complete(completion, output_limit, message):
     elif completion.choices[0].finish_reason == 'length':
         cause = 'provider_output_truncated'
     else:
+        finish = completion.choices[0].finish_reason
+        if type(finish) is str and finish in _INTERRUPTED_FINISH_REASONS:
+            raise LLMError(message, retryable=True,
+                           details={'provider_failure': 'provider_generation_interrupted'})
         return
     raise LLMResponseFormatError(message, details={'provider_failure': cause,
                                                   'output_limit': output_limit})

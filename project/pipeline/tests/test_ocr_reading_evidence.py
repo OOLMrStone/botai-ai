@@ -32,6 +32,77 @@ async def test_each_fragment_uses_its_own_majority_without_changing_other_text()
     assert [line['text'] for line in p.reading_lines]==['$1+[неразборчиво]$','повтор','повтор']
 
 
+@pytest.mark.parametrize('glyphs', [('⎡', '⎢', '⎣'), ('⎧', '⎨', '⎩'), ('┌', '│', '└')])
+async def test_bracket_pieces_cannot_be_frozen_as_separate_lines(glyphs):
+    p = await ready()
+    lines = [f'{glyph} $x={index}$' for index, glyph in enumerate(glyphs, 1)]
+    result = await p.accept_reading({'lines': lines}, {})
+    assert not result['accepted'] and p.reading_lines is None
+    assert invalid_response('Invalid reading', result['errors']).details['reason_code'] == 'split_group_bracket'
+
+
+def test_cropped_strip_and_other_tasks_can_keep_partial_group_format():
+    source = {'lines': ['[', '$x=1$']}
+    number14 = Pipeline(task(), ['image-1'])
+    number15 = Pipeline(task(15), ['image-1'])
+    assert not number14.reading_errors(source, allow_empty=True)
+    assert not number15.reading_errors(source)
+
+
+async def test_reading_retries_disconnected_bracket_only_on_join():
+    p = await ready()
+    partial = {'lines': ['[', '$x=1$']}
+    complete = {'lines': [r'$\left[\begin{array}{l}x=1\\x=2\end{array}\right.$']}
+    outputs = iter([partial, partial, complete])
+    messages_seen = []
+
+    class Reader:
+        async def chat(self, messages, **kwargs):
+            messages_seen.append(messages[-1]['content'])
+            return {'content': json.dumps(next(outputs))}
+
+    reader = Reader()
+    budget = v3_service.ModelTurnBudget(3)
+    strip = await v3_service.reading_step(
+        reader, p, '', {'mode': 'strip_reading'}, [], step='ocr.photo.1.strip.1', budget=budget, trace=None,
+    )
+    assert strip == partial
+    final = await v3_service.reading_step(
+        reader, p, '', {'mode': 'join_reading', 'strips': [strip]}, [],
+        step='ocr.join', budget=budget, trace=None, accept=lambda result: p.accept_reading(result, {}),
+    )
+    assert final == complete and p.reading_lines == [{'id': 'l1', 'text': complete['lines'][0]}]
+    assert 'split_group_bracket' in messages_seen[-1]
+
+
+@pytest.mark.parametrize('bracket', [
+    '[', '$[$', r'$\{$', r'$\lbrack$', r'$\lbrace$', r'\([\)', r'\[\{\]', r'$\bigl[$',
+    r'$$\Bigl\lbrace$$', r'┌ \(x=1\)', r'└ \[x=2\]',
+])
+async def test_standalone_bracket_cannot_be_frozen_as_a_group(bracket):
+    p = await ready()
+    result = await p.accept_reading({'lines': [bracket, '$x=1$', '$x=2$']}, {})
+    assert not result['accepted'] and p.reading_lines is None
+    assert invalid_response('Invalid reading', result['errors']).details['reason_code'] == 'split_group_bracket'
+
+
+def test_bracket_format_check_ignores_ordinary_long_or_ambiguous_reading():
+    p = Pipeline(task(), ['image-1'])
+    assert not p.reading_errors({'lines': ['[' + ' ' * 15_000 + '$x=1$']})
+    assert not p.reading_errors({'lines': [r'$\lbrack0;1\rbrack$', r'$\lbrace1,2\rbrace$']})
+    assert 'split_group_bracket' in p.reading_errors({'lines': [' ' * 15_000 + r'\(\lbrace\)']})[0]
+
+
+async def test_complete_groups_preserve_distinct_brackets_and_nested_scope():
+    p = await ready()
+    lines = [
+        r'$x\in[-2;3]$',
+        r'$\left[\begin{array}{l}x=1\\\left\{\begin{array}{l}x=2\\y=3\end{array}\right.\quad k\in\mathbb{Z}\end{array}\right.$',
+    ]
+    assert (await p.accept_reading({'lines': lines}, {}))['accepted']
+    assert [line['text'] for line in p.reading_lines] == lines
+
+
 async def test_unknown_evidence_address_cannot_replace_a_real_fragment():
     p=await ready()
     for votes in ({(1,0):['7']*3},{(0,1):['7']*3},{(0,0):['7']*3,(1,0):['8']*3}):

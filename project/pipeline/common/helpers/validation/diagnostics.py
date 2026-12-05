@@ -12,7 +12,7 @@ CODE = re.compile(r'^[a-z][a-z0-9_]{0,63}$')
 STEP = re.compile(r'^[a-z][a-z0-9_.-]{0,95}$')
 PATH = re.compile(r'^\$(?:\.[a-z_][a-z0-9_]*|\[\d{1,5}\]){0,20}$')
 ISSUES = {'missing_source_lines', 'duplicate_source_lines', 'unknown_source_lines', 'source_line_order',
-          'unicode_math_script', 'composite_slash_fraction', 'ocr_doubt_invalid_marker', 'ocr_doubt_limit',
+          'unicode_math_script', 'composite_slash_fraction', 'split_group_bracket', 'ocr_doubt_invalid_marker', 'ocr_doubt_limit',
           'ocr_doubt_no_consensus', 'invalid_stage_response', 'empty_response', 'answer_recheck', 'transcript_bounds', 'invalid_tex', 'figures_disabled',
           'literal_escape_outside_json_string', 'json_object_boundaries', 'invalid_json_syntax', 'invalid_json_encoding',
           'expected_json_string', 'json_size_limit', 'reading_line_missing',
@@ -68,7 +68,7 @@ def classify(exc, phase='input'):
         elif reason == 'invalid_tex': number = 609
         elif reason in ('provider_empty_choices', 'empty_response'): number = 603
         elif reason in ('ocr_doubt_no_consensus', 'ocr_doubt_invalid_marker', 'ocr_doubt_limit'): number = 604
-        elif reason in ('unicode_math_script', 'composite_slash_fraction'): number = 605
+        elif reason in ('unicode_math_script', 'composite_slash_fraction', 'split_group_bracket'): number = 605
         elif reason in ('missing_source_lines', 'duplicate_source_lines', 'unknown_source_lines', 'source_line_order', 'source_coverage', 'answer_source_order'): number = 606
         elif phase == 'analysis': number = 607
         elif phase == 'grading': number = 608

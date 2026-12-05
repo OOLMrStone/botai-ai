@@ -141,7 +141,9 @@ class Pipeline:
         return next((x for x,count in counts.items() if count>=2),None)
 
     def reading_errors(self,source,*,allow_empty=False):
-        return self._repository.contract_call(READING_CONTRACT,'validate_reading',source,{'allow_empty':allow_empty})
+        context = {'allow_empty': allow_empty,
+                   'require_complete_groups': self.task_number == 14 and not allow_empty}
+        return self._repository.contract_call(READING_CONTRACT, 'validate_reading', source, context)
 
     async def accept_reading(self,source,votes):
         """Freeze server substitutions once; no formatter can replace these strings."""
