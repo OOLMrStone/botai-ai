@@ -3,11 +3,13 @@
 
 import argparse
 import asyncio
+from contextlib import suppress
 from contextvars import ContextVar
 from hashlib import sha256
 import json
 import logging
 import re
+import sqlite3
 from pathlib import Path
 import subprocess
 import sys
@@ -15,6 +17,7 @@ from time import monotonic
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+import research_budget
 from evaluate_ocr14 import REFERENCES, load
 
 PROJECT = REFERENCES.parents[4]
@@ -27,7 +30,7 @@ from pipeline.common.helpers.system.errors import LLMResponseFormatError, Servic
 from pipeline.common.helpers.system.mock_provider import MockProvider
 from pipeline.common.helpers.system.observability import RunStore
 from pipeline.common.helpers.system.observed_provider import ObservedProvider
-from pipeline.common.helpers.system.provider import Provider
+from pipeline.common.helpers.system.provider import Provider as BaseProvider
 from pipeline.common.helpers.validation.diagnostics import classify
 from pipeline.runner import ModelTurnBudget, read_ocr_photos
 from pipeline.state import Pipeline
@@ -43,6 +46,35 @@ REQUEST_KEYS = {'model', 'messages', 'response_format', 'tools', 'tool_choice', 
                 'max_tokens', 'max_completion_tokens', 'max_output_tokens', 'n', 'stream'}
 
 
+class ResearchLimitError(ValidationError):
+    code = 'research_budget_exhausted'
+
+
+class Provider(BaseProvider):
+    """Meter the actual transport step before parsing or retrying any response."""
+    async def _create_completion(self, **kwargs):
+        try:
+            ticket = await self.budget.acquire()
+            context = USAGE_CONTEXT.get()
+            if context is not None:
+                context[2].sent += 1
+            try:
+                response = await super()._create_completion(**kwargs)
+            except asyncio.CancelledError:
+                # A pending ticket already holds the full reservation on disk.
+                with suppress(sqlite3.Error):
+                    self.budget.settle(ticket, None)
+                raise
+            except Exception:
+                self.budget.settle(ticket, None)
+                raise
+            self.budget.settle(ticket, getattr(response, 'usage', None))
+            return response
+        except (research_budget.BudgetExceeded, sqlite3.Error) as exc:
+            raise ResearchLimitError('Cannot authorize research call',
+                                     details={'reason_code': ResearchLimitError.code}) from exc
+
+
 class CaptureSelectionError(ValueError):
     """Invalid requested cases or call budget."""
 
@@ -54,6 +86,7 @@ class CaptureLimitError(ValidationError):
 class CaptureBudget(ModelTurnBudget):
     def __init__(self, maximum, shared, reserved):
         super().__init__(maximum)
+        self.sent = 0
         self.shared = shared
         self.reserved = reserved
 
@@ -81,7 +114,7 @@ class UsageHandler(logging.Handler):
         context = USAGE_CONTEXT.get()
         if context is None or not hasattr(record, 'finish_reason'):
             return
-        trace, usage = context
+        trace, usage, _ = context
         usage.append({**trace.step_context, **{key: getattr(record, key) for key in USAGE_KEYS}})
 
 
@@ -92,6 +125,7 @@ def git(*args):
 def source_version():
     paths = set(git('ls-files', '-c', '-o', '--exclude-standard', '-z', '--',
                     'pipeline', 'api/config.py', 'pyproject.toml', 'requirements.txt', 'requirements-dev.txt',
+                    'testing/tools/research_budget.py', 'testing/tools/evaluate_ocr14.py',
                     'testing/tools/capture_ocr14.py').decode().rstrip('\0').split('\0'))
     contents = {}
     for path in sorted(paths):
@@ -152,7 +186,7 @@ async def capture_case(store, provider, mode, hashes, photos, budget, deadline, 
     pipeline = Pipeline(TASK, hashes, root=PROJECT)
     pipeline.prepare_stage()
     usage, accepted_strips = [], []
-    token = USAGE_CONTEXT.set((trace, usage))
+    token = USAGE_CONTEXT.set((trace, usage, budget))
     start = monotonic()
     cancelled = None
     deadline_retry = None
@@ -185,7 +219,7 @@ async def capture_case(store, provider, mode, hashes, photos, budget, deadline, 
     finally:
         USAGE_CONTEXT.reset(token)
     result.update(image_sha256=hashes, encoded_image_sha256=[sha256(photo.data).hexdigest() for photo in photos],
-                  model_calls=budget.used, seconds=round(monotonic() - start, 3),
+                  model_calls=budget.sent if mode == 'live' else budget.used, seconds=round(monotonic() - start, 3),
                   usage=usage, accepted_strips=accepted_strips, events=case_events(store, run_id))
     if deadline_retry is not None:
         result['deadline_retry'] = deadline_retry
@@ -205,7 +239,12 @@ def live_metadata(settings):
             'token_param': settings.token_param, 'timeout_seconds': min(settings.timeout_s, 360)}
 
 
-async def capture(output, *, live, jobs, reference_path=REFERENCES, case_ids=None, max_model_calls=None):
+async def capture(output, *, live, jobs, reference_path=REFERENCES, case_ids=None, max_model_calls=None,
+                  research_session=None):
+    if live and not research_session:
+        raise CaptureSelectionError('Live OCR requires --research-session shared by all agents')
+    if live and max_model_calls is None:
+        raise CaptureSelectionError('Live OCR requires --max-model-calls including retries')
     if not 1 <= jobs <= 8:
         raise ValueError('Jobs must be between 1 and 8')
     cases, reference_digest = load_photos(reference_path, case_ids)
@@ -228,10 +267,15 @@ async def capture(output, *, live, jobs, reference_path=REFERENCES, case_ids=Non
             'case_count': len(cases), 'photo_count': photo_count, 'max_model_calls': max_model_calls,
             'reference_sha256': reference_digest, 'source_version': version}
     if settings:
+        research_budget.validate_flash(settings.llm)
         meta.update(live_metadata(settings.llm))
+        budget = research_budget.Budget(research_budget.database(), research_session)
+        meta['research_session'] = research_session
     output.mkdir(mode=0o700)
     write_json(output / 'manifest.json', meta)
     provider = Provider(settings.llm, trust_env=False) if settings else MockProvider()
+    if settings:
+        provider.budget = budget
     logger = logging.getLogger('pipeline.common.helpers.system.provider')
     usage_handler = UsageHandler()
     saved_level = logger.level
@@ -262,6 +306,8 @@ async def capture(output, *, live, jobs, reference_path=REFERENCES, case_ids=Non
         await provider.close()
     if source_version() != version or sha256(reference_path.read_bytes()).hexdigest() != reference_digest:
         raise ValueError('OCR source or references changed during capture; case records were kept')
+    if settings:
+        meta['session_budget'] = budget.summary()
     snapshot = {'capture': meta, 'cases': {case: results[case] for case in cases}}
     write_json(output / 'ocr-snapshot.json', snapshot)
     return snapshot
@@ -272,16 +318,20 @@ def main():
     parser.add_argument('output', type=Path, help='New local output directory')
     parser.add_argument('--case', action='append', metavar='ID', help='Approved FIPI case, repeat to select several')
     parser.add_argument('--max-model-calls', type=int, metavar='N', help='Total call limit, including retries and rereads')
+    parser.add_argument('--research-session', help='Shared session ID for the entire live research task')
     parser.add_argument('--live', action='store_true', help='Call the configured model; default is mock')
     parser.add_argument('--jobs', type=int, choices=range(1, 9), default=4, metavar='1..8')
     args = parser.parse_args()
     try:
         snapshot = asyncio.run(capture(args.output, live=args.live, jobs=args.jobs,
-                                       case_ids=args.case, max_model_calls=args.max_model_calls))
+                                       case_ids=args.case, max_model_calls=args.max_model_calls,
+                                       research_session=args.research_session))
     except CaptureSelectionError as error:
         parser.error(str(error))
-    except (OSError, ValueError, ServiceError, subprocess.CalledProcessError):
+    except (OSError, ValueError, sqlite3.Error, ServiceError, subprocess.CalledProcessError):
         parser.exit(1, 'OCR capture failed. Check the input files, output directory and provider settings.\n')
+    if args.live:
+        print(json.dumps(snapshot['capture']['session_budget']))
     print(f'{len(snapshot["cases"])} cases saved to {args.output / "ocr-snapshot.json"}')
     if any(case['status'] != 'ok' for case in snapshot['cases'].values()):
         raise SystemExit(1)

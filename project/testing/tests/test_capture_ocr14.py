@@ -45,7 +45,7 @@ async def test_deadline_retries_once_and_reuses_accepted_strips(capture_tool, mo
 
     class HangingMock(tool.MockProvider):
         async def chat(self, *args, **kwargs):
-            trace, _ = tool.USAGE_CONTEXT.get()
+            trace, _, _ = tool.USAGE_CONTEXT.get()
             step = trace.step_context['step']
             key = (trace.run_id, step)
             counts[key] = counts.get(key, 0) + 1
@@ -99,12 +99,13 @@ async def test_interrupted_join_never_freezes_partial_json(capture_tool, monkeyp
         })
         return SimpleNamespace(
             choices=[SimpleNamespace(finish_reason=finish if interrupted else 'stop', message=message)],
-            usage=None,
+            usage=SimpleNamespace(prompt_tokens=30, completion_tokens=60),
         )
 
     async def no_wait(*_args):
         pass
 
+    monkeypatch.setattr(tool.research_budget, 'database', lambda: tmp_path / 'budget.db')
     provider = object.__new__(tool.Provider)
     provider.settings = llm
     provider.client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=completion)),
@@ -114,11 +115,12 @@ async def test_interrupted_join_never_freezes_partial_json(capture_tool, monkeyp
     monkeypatch.setattr(runner, 'backoff', no_wait)
 
     snapshot = await tool.capture(tmp_path / 'interruption', live=True, jobs=1, reference_path=reference,
-                                  case_ids=['13.1.1'], max_model_calls=8)
+                                  case_ids=['13.1.1'], max_model_calls=8, research_session='run')
     entry = snapshot['cases']['13.1.1']
     assert len(join_requests) == (runner.MAX_ATTEMPTS if exhausted else 2)
     assert len(set(join_requests)) == 1
     assert entry['model_calls'] == 3 + len(join_requests)
+    assert snapshot['capture']['session_budget']['calls'] == entry['model_calls']
     assert entry['usage'][3]['finish_reason'] == finish
     assert all(record['output_limit'] == 65536 for record in entry['usage'])
     failures = [event for event in entry['events'] if event['type'] == 'model_failed']
@@ -131,3 +133,53 @@ async def test_interrupted_join_never_freezes_partial_json(capture_tool, monkeyp
         assert entry['status'] == 'ok'
         assert entry['lines'] == [{'id': 'l1', 'text': 'Принятое чтение'}]
     assert partial not in json.dumps(entry, ensure_ascii=False)
+
+
+async def test_live_requires_session_and_call_limit_before_loading_inputs(capture_tool, tmp_path):
+    tool, _ = capture_tool
+    with pytest.raises(tool.CaptureSelectionError, match='session'):
+        await tool.capture(tmp_path / 'live', live=True, jobs=1, reference_path=tmp_path / 'missing')
+    with pytest.raises(tool.CaptureSelectionError, match='max-model-calls'):
+        await tool.capture(tmp_path / 'live', live=True, jobs=1, research_session='run')
+
+
+async def test_live_meter_waits_for_inflight_calls_and_stops_before_transport(capture_tool, tmp_path):
+    tool, _ = capture_tool
+    provider = object.__new__(tool.Provider)
+    provider.budget = tool.research_budget.Budget(tmp_path/'ledger.db', 'test')
+    requests = []
+
+    async def send():
+        requests.append(1)
+        await asyncio.sleep(.01)
+        return SimpleNamespace(usage=SimpleNamespace(prompt_tokens=5, completion_tokens=1))
+
+    provider.client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=send)))
+    await asyncio.gather(*(provider._create_completion() for _ in range(8)))
+    assert len(requests) == 8
+    for _ in range(4):
+        provider.budget.settle(provider.budget.reserve(), None)
+    with pytest.raises(tool.ResearchLimitError):
+        await provider._create_completion()
+    assert len(requests) == 8
+
+
+@pytest.mark.parametrize('storage_error', [False, True])
+async def test_live_meter_keeps_reservation_after_cancellation(capture_tool, tmp_path, storage_error):
+    tool, _ = capture_tool
+    provider = object.__new__(tool.Provider)
+    provider.budget = tool.research_budget.Budget(tmp_path/'ledger.db', 'test')
+
+    if storage_error:
+        def fail(*_):
+            raise tool.sqlite3.OperationalError('unavailable')
+        provider.budget.settle = fail
+
+    async def interrupted():
+        raise asyncio.CancelledError
+
+    provider.client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=interrupted)))
+    with pytest.raises(asyncio.CancelledError):
+        await provider._create_completion()
+    summary = provider.budget.summary()
+    assert summary['pending'] == int(storage_error) and summary['committed_usd'] == 0.84

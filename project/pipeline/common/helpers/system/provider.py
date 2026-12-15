@@ -102,6 +102,9 @@ class Provider:
         self.client = AsyncOpenAI(api_key=settings.api_key, base_url=settings.base_url,
                                   timeout=min(settings.timeout_s, 360), max_retries=0, **transport)
 
+    async def _create_completion(self, **kwargs):
+        return await self.client.chat.completions.create(**kwargs)
+
     async def close(self):
         await self.client.close()
 
@@ -136,7 +139,7 @@ class Provider:
         if extra_body:kwargs['extra_body']=extra_body
         try:
             started = time.monotonic()
-            completion = await self.client.chat.completions.create(**kwargs)
+            completion = await self._create_completion(**kwargs)
         except APIError as exc:
             raise provider_error(exc) from None
         log_usage('tools' if tools else ('plain' if plain else 'prepare'), completion, started,
@@ -156,7 +159,7 @@ class Provider:
         if extra_body:kwargs['extra_body']=extra_body
         try:
             started = time.monotonic()
-            completion = await self.client.chat.completions.create(**kwargs)
+            completion = await self._create_completion(**kwargs)
         except APIError as exc:
             raise provider_error(exc) from None
         log_usage('reader', completion, started, output_limit=kwargs[token_param])
