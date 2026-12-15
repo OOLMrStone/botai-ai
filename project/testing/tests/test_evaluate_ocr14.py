@@ -36,7 +36,9 @@ def test_candidate_requires_its_own_judgment(candidate, tmp_path):
     assert prepared.returncode == 0, prepared.stderr
     packet = json.loads(prepared.stdout)
     assert packet['cases'][CASE]['candidate_lines'] == ['Candidate OCR']
-    assert packet['cases'][CASE]['historical_human_comment']
+    assert 'historical_human_comment' not in packet['cases'][CASE]
+    assert 'historical_astra_notes' not in packet['cases'][CASE]
+    assert 'historical comments' not in packet['instructions']
     assert 'verdict' not in packet['cases'][CASE]
     assert 'summary' not in packet
     assert 'only apply' in cli(candidate, '--baseline').stderr

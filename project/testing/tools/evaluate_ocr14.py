@@ -15,7 +15,7 @@ JUDGE_INSTRUCTIONS = (
     'Missing or wrong digits, exponents, mathematical signs, grouping with a different meaning, '
     'missing steps and misread arcs are material. Harmless punctuation or equivalent layout '
     'are not material. Note minor transcription issues separately. '
-    'Use historical comments for context. Decide independently for the current candidate. '
+    'Decide independently for the current candidate. '
     'If the photo and reference conflict, flag the conflict and explain your reading. '
     'Return yes, almost or no for each candidate, with a comment.'
 )
@@ -46,15 +46,7 @@ def candidate_cases(reference_path, references, snapshot):
             lines = [row['text'] for row in result['lines']]
             if not lines or not all(isinstance(line, str) and line.strip() for line in lines):
                 raise ValueError(f'Missing OCR text for {case_id}')
-            astra = reference.get('astra') or {}
-            case.update({
-                'candidate_lines': lines,
-                'historical_human_comment': reference['human']['comment'],
-                'historical_astra_notes': {
-                    key: astra[key] for key in ('material_mismatches', 'minor_notes', 'reference_corrections')
-                    if key in astra
-                },
-            })
+            case['candidate_lines'] = lines
         cases[case_id] = case
     if not cases:
         raise ValueError('OCR snapshot is empty')
