@@ -62,6 +62,7 @@ export interface ExpertCanonicalBlock {
   title?: string;
   sources: {
     kind?: 'text' | 'figure';
+    automatic?: boolean;
     image_id: string;
     bbox: { x: number; y: number; width: number; height: number } | null;
   }[];

@@ -126,13 +126,15 @@ async def test_deepseek_thinking_keeps_protocol_state_without_mutating_history()
     assert 'reasoning_content' not in messages[1]
     assert create.call_args.kwargs['extra_body']['thinking']['type']=='enabled'
     await provider.chat(messages,tools=[{'type':'function'}],think=False,tool_choice='required')
-    assert create.call_args.kwargs['extra_body']['thinking']['type']=='enabled'
+    assert create.call_args.kwargs['extra_body']['thinking']['type']=='disabled'
+    assert 'reasoning_content' not in create.call_args.kwargs['messages'][2]
+    assert messages[2]['reasoning_content']=='PRIVATE REASONING'
     assert create.call_args.kwargs['tool_choice']=='required'
 
 
 @pytest.mark.parametrize('operation', ['chat', 'transcribe'])
 @pytest.mark.parametrize('configured', [None, {'thinking': {'type': 'disabled'}, 'custom': 'value'}])
-async def test_deepseek_explicitly_enables_reasoning_for_every_operation(operation, configured):
+async def test_deepseek_uses_requested_reasoning_without_mutating_settings(operation, configured):
     from copy import deepcopy
     original=deepcopy(configured)
     create=AsyncMock(return_value=NS(choices=[NS(finish_reason='stop',message=NS(
@@ -143,7 +145,7 @@ async def test_deepseek_explicitly_enables_reasoning_for_every_operation(operati
     provider.client=NS(chat=NS(completions=NS(create=create)))
     if operation=='chat':await provider.chat([{'role':'user','content':'input'}],think=False)
     else:await provider.transcribe('input')
-    assert create.call_args.kwargs['extra_body']=={**(original or {}),'thinking':{'type':'enabled'}}
+    assert create.call_args.kwargs['extra_body']=={**(original or {}),'thinking':{'type':'disabled' if operation=='chat' else 'enabled'}}
     assert configured==original
     assert create.call_args.kwargs['max_tokens']==(16000 if operation=='chat' else 8000)
     assert create.await_count==1
@@ -241,3 +243,21 @@ async def test_reader_failure_and_sibling_cancellation_keep_reader_identity():
     assert all(e['attempt'] == 1 for e in failed)
     assert trace.step_context['step'] == 'ocr.join'
     assert p.reading_lines is None
+
+
+async def test_deepinfra_navigation_sends_strict_schema_and_disables_thinking():
+    from pipeline.locations import _region_schema
+    create = AsyncMock(return_value=NS(choices=[NS(finish_reason='stop', message=NS(
+        model_dump=lambda **kw: {'content': '{}'}))], usage=None))
+    provider = object.__new__(Provider)
+    provider.settings = NS(model='deepseek-ai/DeepSeek-V4-Flash', max_output_tokens=16000,
+                           extra_body=None, base_url='https://api.deepinfra.com/v1/openai')
+    provider.client = NS(chat=NS(completions=NS(create=create)))
+    schema = _region_schema(['1'], 2)
+    assert provider.supports_json_schema
+    await provider.chat([], think=False, response_schema=schema, max_output_tokens=2500)
+    args = create.call_args.kwargs
+    assert args['response_format'] == {'type':'json_schema', 'json_schema':{
+        'name':'regions', 'strict':True, 'schema':schema}}
+    assert args['extra_body']['thinking']['type'] == 'disabled'
+    assert args['max_tokens'] == 2500

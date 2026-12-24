@@ -29,11 +29,11 @@ MAX_DIAGRAMS = 8
 MAX_JSON_ARTIFACTS = 8
 MAX_EVENTS = 512
 TERMINAL_EVENT_BYTES = 4096
-PHASES = {'input', 'preparation', 'ocr', 'diagrams', 'layout', 'analysis', 'grading', 'validation'}
+PHASES = {'navigation', 'input', 'preparation', 'ocr', 'diagrams', 'layout', 'analysis', 'grading', 'validation'}
 EVENT_TYPES = {'run_started', 'stage_started', 'stage_completed', 'stage_failed', 'validation_failed',
                'retry', 'artifact_ready', 'completed', 'failed', 'cancelled',
                'model_started', 'model_completed', 'model_failed'}
-JSON_KINDS = {'ocr', 'analysis', 'grading', 'final', 'analysis_v3', 'final_v3'}
+JSON_KINDS = {'navigation', 'ocr', 'analysis', 'grading', 'final', 'analysis_v3', 'final_v3'}
 UNSAFE_KEYS = {'messages', 'prompt', 'prompts', 'system_prompt', 'reasoning_content', 'reasoning',
                'api_key', 'authorization', 'headers', 'request_headers', 'provider_response',
                'raw_response', 'raw', 'raw_prompt', 'secret', 'token'}
@@ -85,6 +85,7 @@ def _safe_document(kind, document):
     if kind not in JSON_KINDS or type(document) is not dict:
         raise ValueError('Expected a validated stage document')
     expected = {
+        'navigation': {'solution_image_ids', 'navigation'},
         'ocr': {'steps', 'answer'},
         'analysis_v3': {'steps', 'answer'},
         'final_v3': {'task','solution_image_ids','is_graded','rejection_reason','solution','grading','artifacts'},

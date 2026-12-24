@@ -12,7 +12,16 @@ public class ExpertGradingBasis {
     private final JsonCodec json;
     public String hash(JsonNode document) {
         var input = new TreeMap<String,Object>();
-        input.put("ocr", ordered(document.get("ocr")));
+        // Preserve historical hashes, including original diagram sources. Navigation is display-only.
+        var ocr = document.path("ocr").deepCopy();
+        for (var block : ocr.path("blocks")) {
+            if (block.get("sources") instanceof tools.jackson.databind.node.ArrayNode sources) {
+                for (int i = sources.size() - 1; i >= 0; i--) {
+                    if (sources.get(i).path("automatic").asBoolean(false)) sources.remove(i);
+                }
+            }
+        }
+        input.put("ocr", ordered(ocr));
         var analysis = document.get("analysis");
         if (analysis == null || analysis.isNull()) input.put("analysis", analysis);
         else {

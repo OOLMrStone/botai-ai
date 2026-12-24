@@ -150,3 +150,54 @@ def test_api_returns_exact_validated_server_assembly_for_plain_json_responses(cl
     assert accepted and response.text==accepted[-1]
     assert response.json()['is_graded'] is True
     assert response.json()['grading']['score']==0
+
+
+@pytest.mark.parametrize('reply', ['valid', 'invalid', 'timeout', 'hang', 'internal'])
+def test_optional_photo_navigation(settings, monkeypatch, reply):
+    import asyncio
+    from pipeline.common.helpers.system.mock_provider import MockProvider
+    calls = []
+
+    class Provider(MockProvider):
+        supports_json_schema = True
+
+        async def chat(self, messages, tools=None, **options):
+            if 'response_schema' in options:
+                calls.append('navigation')
+                assert not options['think'] and len(messages) == 2
+                if reply == 'internal':
+                    raise RuntimeError('unavailable')
+                if reply == 'hang':
+                    await asyncio.sleep(10)
+                if reply == 'timeout':
+                    raise TimeoutError
+                return {'content': '{"1":[[1,10,20,500,130]]}' if reply == 'valid' else '{"1":[]}'}
+            content = messages[1]['content']
+            value = json.loads(content[0]['text'] if isinstance(content, list) else content)
+            phase = value.get('mode',value.get('stage'))
+            calls.append(phase)
+            assert options['think'] is (phase in ('join_reading','analysis','grading'))
+            return await super().chat(messages, tools, **options)
+
+    settings.internal_grading.token = SecretStr(TOKEN)
+    settings.local_demo_ai.enabled = settings.local_demo_ai.allow_live = True
+    settings.llm.provider = 'openai'
+    if reply == 'hang':
+        settings.photo.deadline_seconds = 3
+    monkeypatch.setattr('pipeline.common.helpers.system.provider.Provider', lambda _: Provider())
+    data, h = payload(15), headers()
+    with TestClient(create_app(settings)) as client:
+        response = post(client, data, h)
+        assert response.status_code == 200, response.text
+        assert response.json()['is_graded'] and 'navigation' not in response.json()
+        assert calls[-3:] == ['analysis', 'grading', 'navigation'] and calls.count('navigation') == 1
+        key = response.headers.get('x-navigation-artifact-id')
+        if reply != 'valid':
+            assert not key
+            return
+        assert key
+        path = PATH + f"/runs/{h['X-Request-ID']}/artifacts/{key}"
+        assert client.get(path).status_code == 401
+        result = client.get(path, headers=headers()).json()
+        assert result == {'solution_image_ids':data['solution_image_ids'],
+                          'navigation':[[{'page':1,'bbox':[10,20,500,130],'kind':'text'}]]}

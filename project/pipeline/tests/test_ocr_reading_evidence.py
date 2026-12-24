@@ -176,7 +176,7 @@ async def test_independent_reader_gets_tex_rules_but_no_ocr_contract_or_referenc
             assert tools is None
             assert messages[0]['role']=='system'
             assert v3_service.READER_PATH in messages[0]['content']
-            assert kwargs.get('think',True) is True
+            assert kwargs['think'] is False
             return {'role':'assistant','content':'{"reading":"7"}'}
     p=await ready();provider=Reader()
     assert await v3_service.independent_reading(provider,p,[],'x=⟪ФРАГМЕНТ⟫')=='7'
@@ -200,7 +200,7 @@ async def test_file_write_tool_cannot_bypass_analysis_response_validation():
     assert p.stage==1 and set(p.accepted_results)=={'ocr_result.json'}
 
 
-async def test_reader_truncation_gets_one_bounded_retry_with_reasoning():
+async def test_reader_truncation_gets_one_bounded_retry_without_reasoning():
     from pipeline.common.helpers.system.errors import LLMResponseFormatError
     class Reader:
         calls=0
@@ -208,9 +208,9 @@ async def test_reader_truncation_gets_one_bounded_retry_with_reasoning():
             self.calls+=1
             assert tools is None and kwargs['max_output_tokens']==4096
             if self.calls==1:
-                assert kwargs.get('think',True)
+                assert kwargs['think'] is False
                 raise LLMResponseFormatError('truncated',details={'provider_failure':'provider_output_truncated'})
-            assert kwargs['think'] is True and 'tool_choice' not in kwargs
+            assert kwargs['think'] is False and 'tool_choice' not in kwargs
             return {'role':'assistant','content':'{"reading":"7"}'}
     p=await ready();provider=Reader()
     assert await v3_service.independent_reading(provider,p,[],'x=⟪ФРАГМЕНТ⟫')=='7'
@@ -241,3 +241,78 @@ async def test_repeated_reader_format_failure_is_bounded_and_never_becomes_a_vot
     with pytest.raises(LLMResponseFormatError):
         await v3_service.independent_reading(provider,p,[],'x=⟪ФРАГМЕНТ⟫')
     assert provider.calls==4 and p.reading_lines is None
+
+
+def test_nested_proof_rules_belong_to_geometry_specialties_only():
+    from pipeline.files import RepositoryFiles
+    from pipeline.runner import reader_instructions
+
+    heading = '#### Правые фигурные скобки в доказательстве'
+    rules = []
+    for number in range(14, 21):
+        files = RepositoryFiles(number)
+        specialties = files.read('pipeline/{task_number}/prompts/ocr_specialties.md')
+        reading = files.read('pipeline/common/prompts/reading.md')
+        assert 'внешнего массива' not in reading
+        prompt = reader_instructions(Pipeline(task(number), ['page']))
+        assert prompt.count(heading) == int(number in (15, 18))
+        if number in (15, 18):
+            rules.append(specialties.split(heading)[1].split('### Вычисление')[0].strip())
+        else:
+            assert 'внешнего массива' not in prompt
+    assert rules[0] == rules[1] and 'внешнего массива' in rules[0]
+
+
+async def test_geometry_inference_groups_premises_before_the_conclusion():
+    inference = r'$\left.\begin{array}{l}SO\perp(ABC)\ \text{(дано)}\\AB\subset(ABC)\end{array}\right\}\Rightarrow SO\perp AB$'
+    no_arrow = r'$\left.\begin{array}{l}x>0\\y<1\end{array}\right\}$'
+    pipeline = Pipeline(task(15), ['page'])
+    pipeline.prepare_stage()
+    assert (await pipeline.accept_reading({'lines': [inference, no_arrow]}, {}))['accepted']
+    assert (await pipeline.accept_response(json.dumps(layout_for(ocr([inference, no_arrow])))))['accepted']
+    assert [step['lines'] for step in pipeline.accepted_results['ocr_result.json']['steps']] == [[inference], [no_arrow]]
+
+
+async def test_nested_geometry_inference_survives_grouping_as_one_source_line():
+    for number in (15, 18):
+        pipeline = Pipeline(task(number), ['page'])
+        pipeline.prepare_stage()
+        nested = (r'$\left.\begin{array}{l}\left.\begin{array}{l}a\perp b\\c\perp b'
+                  r'\end{array}\right\}\Rightarrow a\parallel c\\c\perp d'
+                  r'\end{array}\right\}\Rightarrow a\perp d$')
+        source = {'lines': [nested], 'regions': [[1, 10, 20, 980, 450]]}
+        assert (await pipeline.accept_reading(source, {}))['accepted']
+        assert (await pipeline.accept_response(json.dumps(layout_for(ocr([nested])))))['accepted']
+        assert pipeline.accepted_results['ocr_result.json']['steps'][0]['lines'] == [nested]
+
+
+@pytest.mark.parametrize('number', [15, 18])
+async def test_geometry_joins_require_one_group_even_when_the_strip_stops_at_the_brace(number):
+    p = Pipeline(task(number), ['page'])
+    p.prepare_stage()
+    partial = [r'$OH \subset (BHD),\quad SC \perp OH$ (по постр)',
+               r'$BD \subset (BHD),\quad SC \perp BD$ (по док) $\} \Rightarrow SC \perp (BHD)$ (по приз)']
+    assert not p.reading_errors({'lines': partial}, allow_empty=True)
+    broken = {'lines': partial, 'regions': [[1, 0, 100, 550, 170], [1, 0, 180, 900, 250]]}
+    response = await p.accept_reading(broken, {})
+    assert not response['accepted'] and p.reading_lines is None
+    assert 'split_group_bracket' in response['errors'][0]
+    group = (r'$\left.\begin{array}{l}OH \subset (BHD),\quad SC \perp OH\text{ (по постр)}\\'
+             r'BD \subset (BHD),\quad SC \perp BD\text{ (по док)}\end{array}\right\}'
+             r'\Rightarrow SC \perp (BHD)$ (по приз)')
+    # A student may actually write a premise twice, at different positions.
+    complete = {'lines': [partial[0], group, partial[0], r'$k\in\{1;3\}\Rightarrow k>0$'],
+                'regions': [[1, 0, 10, 450, 90], [1, 0, 100, 900, 250],
+                            [1, 0, 260, 450, 350], [1, 0, 360, 500, 460]]}
+    assert (await p.accept_reading(complete, {}))['accepted']
+    assert [row['text'] for row in p.reading_lines] == complete['lines']
+
+
+@pytest.mark.parametrize('line', [
+    r'$\}\Rightarrow2x=0$', r'$\}\;\Rightarrow x$', r'$\} \Longrightarrow x$',
+    r'\(\rbrace \quad \implies x\)', r'\[\}\,\Rightarrow a=b\]',
+])
+def test_geometry_implication_recognizes_tex_spacing_and_numeric_conclusions(line):
+    flow = Pipeline(task(15), ['page'])
+    assert 'split_group_bracket' in flow.reading_errors({'lines': [line]})[0]
+    assert not flow.reading_errors({'lines': [r'$\}\Rightarrowfoo$']})

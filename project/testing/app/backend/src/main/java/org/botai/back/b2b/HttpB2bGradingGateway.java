@@ -80,9 +80,29 @@ public class HttpB2bGradingGateway implements B2bGradingGateway {
                 if(events!=null)try{var error=STRICT.readTree(r.body).path("error");events.recordHttpFailure(run,submission,error.path("details"));}catch(Exception ignored){/* Old or malformed errors keep their existing fallback; never expose raw body. */}
                 throw new ApiException(502,"ai_error_"+r.status,"Проверка временно недоступна");
             }requireHeader(single(r.headers,"Content-Type").split(";",2)[0].strip().equalsIgnoreCase("application/json"));String rejection=null;var reject=r.headers.allValues("X-Grading-Rejection-Code");requireHeader(reject.size()<=1);if(!reject.isEmpty()){rejection=reject.getFirst();requireHeader(Set.of("other_task","multiple_tasks","unrelated","attack","unreadable").contains(rejection));}
-            var raw=new GradingGateway.Response(r.body,mode,pkg,rejection);var parsed=validator.parseV3(raw,task,images,pinned,expectedMode,manual);var validated=validator.adapt(parsed,d->artifacts.createForSubmission(submission,run,fence,d.source(),d.crop(),d.alt()));return new Validated(raw,validated,parsed.task());
+            var raw=new GradingGateway.Response(r.body,mode,pkg,rejection);var parsed=validator.parseV3(raw,task,images,pinned,expectedMode,manual);
+            parsed=withNavigation(run,r.headers,parsed);
+            var validated=validator.adapt(parsed,d->artifacts.createForSubmission(submission,run,fence,d.source(),d.crop(),d.alt()));return new Validated(raw,validated,parsed.task());
         }catch(B2bAiResponseValidator.InvalidResponse e){LOG.warn("AI response rejected run_id={} boundary={}",run,e.boundary());throw e;}
         catch(ApiException e){throw e;}catch(Exception e){throw new ApiException(502,"unknown_after_dispatch","Результат проверки неизвестен. Начни новую проверку только вручную");}
+    }
+    private B2bAiResponseValidator.Parsed withNavigation(UUID run,HttpHeaders headers,B2bAiResponseValidator.Parsed parsed) {
+        var ids=headers.allValues("X-Navigation-Artifact-Id");
+        if(!parsed.graded() || ids.isEmpty()) return parsed;
+        try {
+            requireHeader(ids.size()==1);
+            UUID artifact=UUID.fromString(ids.getFirst());
+            requireHeader(artifact.toString().equals(ids.getFirst()));
+            var reply=send(request("/internal/v3/grading/runs/"+run+"/artifacts/"+artifact,2).GET().build(),2);
+            requireHeader(reply.status==200 && single(reply.headers,"Content-Type").split(";",2)[0].strip().equalsIgnoreCase("application/json"));
+            return validator.withNavigation(parsed,STRICT.readTree(reply.body));
+        } catch(InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return parsed;
+        } catch(Exception unavailable) {
+            LOG.warn("Optional navigation unavailable run_id={}",run);
+            return parsed;
+        }
     }
     @org.springframework.scheduling.annotation.Scheduled(fixedDelayString="${app.b2b.observer-poll-ms:2000}")
     public void reconcileObservers(){if(!config.enabled()||events==null||observerSlots.availablePermits()==0)return;try{for(var job:events.claimObservers()){if(!observerSlots.tryAcquire())break;observerWorkers.submit(()->{try{drainObserver(job);}finally{observerSlots.release();}});}}catch(Exception ignored){/* Durable jobs remain due after their short claim lease. */}}

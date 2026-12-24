@@ -3,6 +3,7 @@ import asyncio
 from copy import deepcopy
 from contextlib import nullcontext
 import json
+import re
 
 from pipeline.common.helpers.system.errors import LLMError, LLMResponseFormatError
 from pipeline.files import READ_ORDER, READER_PATH, AccessDenied
@@ -103,7 +104,7 @@ async def independent_reading(provider,pipeline,images,line,*,budget=None,trace=
         context={'phase':'ocr','step':step,'attempt':attempt+1,'max_attempts':MAX_ATTEMPTS}
         if trace:trace.step_context=context
         try:
-            message=await provider.chat(messages,tools=None,max_output_tokens=4096,think=True)
+            message=await provider.chat(messages,tools=None,max_output_tokens=4096,think=False)
         except LLMError as exc:
             exc.details.update(context)
             if isinstance(exc,LLMResponseFormatError):
@@ -188,6 +189,27 @@ class ModelTurnBudget:
         self.used+=1
 
 
+def join_feedback(errors):
+    """Report errors in the same row format the reader was asked to produce."""
+    def path(match):
+        column = 0 if match[1] == 'lines' else 1
+        return '$.rows' + (f'{match[2]}[{column}]' if match[2] else '')
+
+    return ['$.rows: return [text,[page,left,top,right,bottom]] per row, bounds 0..1000',
+            *(re.sub(r'^\$\.(lines|regions)(\[\d+\])?', path, e) for e in errors)]
+
+
+def unpack_join(value):
+    """Keep ordered pairs together until the boundary of the existing reading contract."""
+    if type(value) is not dict or 'rows' not in value:
+        return value  # Previously captured responses use parallel arrays.
+    rows = value['rows']
+    if (set(value) != {'rows'} or type(rows) is not list or not 1 <= len(rows) <= 2000
+            or any(type(row) is not list or len(row) != 2 for row in rows)):
+        raise ValueError('Expected pairs of text and coordinates')
+    return {'lines': [row[0] for row in rows], 'regions': [row[1] for row in rows]}
+
+
 def reading_value(message):
     if type(message) is not dict or message.get('tool_calls'):raise ValueError('Expected ordinary JSON')
     raw=message.get('content')
@@ -203,7 +225,7 @@ async def reading_step(provider,pipeline,system,data,images,*,step,budget,trace,
         budget.consume()
         if trace:trace.step_context={'phase':'ocr','step':step,'attempt':attempt,'max_attempts':MAX_ATTEMPTS}
         try:
-            message=await provider.chat(messages,tools=None,max_output_tokens=65_536,think=True)
+            message=await provider.chat(messages,tools=None,max_output_tokens=65_536,think=data['mode']=='join_reading')
         except LLMError as exc:
             if not retryable(exc) or attempt == MAX_ATTEMPTS:raise
             stage_failure(exc,'ocr',attempt,trace,step=step)
@@ -213,12 +235,12 @@ async def reading_step(provider,pipeline,system,data,images,*,step,budget,trace,
             messages.append({'role':'user','content':json.dumps({'accepted':False,
                 'errors':[classify(exc,'ocr')['reason_code']]})})
             continue
-        malformed_join = False
         try:
             value=reading_value(message)
+            if data['mode'] == 'join_reading':
+                value = unpack_join(value)
             errors=pipeline.reading_errors(value,allow_empty=data['mode']=='strip_reading')
-        except (ValueError,TypeError,KeyError,RecursionError,UnicodeError) as exc:
-            malformed_join = data['mode'] == 'join_reading' and isinstance(exc.__cause__, json.JSONDecodeError)
+        except (ValueError,TypeError,KeyError,RecursionError,UnicodeError):
             errors=['$: invalid_stage_response: expected bounded JSON with reading lines']
         if not errors:errors=await tex_errors(value)
         if not errors and accept is not None:
@@ -229,7 +251,11 @@ async def reading_step(provider,pipeline,system,data,images,*,step,budget,trace,
         stage_failure(error,'ocr',attempt,trace,step=step)
         if attempt == MAX_ATTEMPTS:
             raise error
-        if not malformed_join and type(message) is dict and not message.get('tool_calls'):
+        if data['mode'] == 'join_reading':
+            # Restart from the accepted strips, without anchoring on a rejected transcription.
+            messages = messages[:2]
+            errors = join_feedback(errors)
+        elif type(message) is dict and not message.get('tool_calls'):
             messages.append(safe_assistant(message))
         messages.append({'role':'user','content':json.dumps({'accepted':False,'errors':errors[:30]})})
 
@@ -261,7 +287,7 @@ async def read_ocr_photos(p,images,provider,*,budget,trace,on_strip=None,accepte
         step='ocr.join',budget=budget,trace=trace,accept=accept)
 
 
-async def run_pipeline(p,images,provider,*,max_turns=32,trace=None):
+async def run_pipeline(p,images,provider,*,max_turns=32,trace=None,navigation=False):
     budget=ModelTurnBudget(max_turns)
     while not p.complete:
         packet=p.prepare_stage();phase=packet['stage'];stage=p.stage
@@ -281,7 +307,7 @@ async def run_pipeline(p,images,provider,*,max_turns=32,trace=None):
             budget.consume()
             if trace:trace.step_context={'phase':phase,'step':step,'attempt':failures+1,'max_attempts':MAX_ATTEMPTS}
             try:
-                message=await active.chat(messages,tools=available or None,think=True)
+                message=await active.chat(messages,tools=available or None,think=phase in ('analysis','grading'))
             except LLMError as exc:
                 if not retryable(exc):raise
                 failures+=1;stage_failure(exc,phase,failures,trace,step=step)
@@ -327,7 +353,12 @@ async def run_pipeline(p,images,provider,*,max_turns=32,trace=None):
                 if type(message) is dict:messages.append(safe_assistant(message))
                 messages.append({'role':'user','content':json.dumps(result,ensure_ascii=False)})
         if trace:trace.step_context={}
-    return p.finalize()
+    raw = p.finalize()
+    if navigation and trace and not getattr(p, 'rejection', None):
+        from pipeline.locations import attach_navigation
+        await attach_navigation(provider, trace, images, p.accepted_results[STAGE_OUTPUTS[0]]['steps'],
+                                p.reading_lines, budget)
+    return raw
 
 
 async def run_prepared(settings,task,image_ids,images,trace):
@@ -340,7 +371,7 @@ async def run_prepared(settings,task,image_ids,images,trace):
     provider=MockProvider() if mock else Provider(settings.llm)
     try:
         trace.task_snapshot=deepcopy(task)
-        raw=await run_pipeline(p,images,provider,max_turns=settings.photo.max_model_turns,trace=trace)
+        raw=await run_pipeline(p,images,provider,max_turns=settings.photo.max_model_turns,trace=trace,navigation=not mock)
         trace.contract_pipeline=p
         if getattr(p,'rejection',None):
             from pipeline.common.helpers.system.rejection_reports import InternalReportSink

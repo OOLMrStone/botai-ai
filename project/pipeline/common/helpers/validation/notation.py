@@ -24,6 +24,19 @@ def math_notation_errors(text: str) -> list[str]:
     return errors
 
 
+# Match only a detached right brace at the start of a formula.
+# A set ending in a brace or a right delimiter on an array is not a fragment.
+_DETACHED_IMPLICATION = re.compile(
+    r'(?:\$|\\[([])\s*\\(?:\}|rbrace(?![A-Za-z]))'
+    r'(?:\s|\\(?:[ ,;:!]|q?quad(?![A-Za-z])))*'
+    r'\\(?:Rightarrow|Longrightarrow|implies)(?![A-Za-z])'
+)
+
+
+def detached_implication(text: str) -> bool:
+    return _DETACHED_IMPLICATION.search(text) is not None
+
+
 def split_group_bracket(text: str) -> bool:
     """Find explicit fragments of a multi-line bracket, not its visual shape."""
     if _BRACKET_PIECES.search(text):

@@ -102,7 +102,7 @@ async def test_tex_validation_checks_only_current_stage_fields_and_never_request
 
 
 @pytest.mark.parametrize('stage',[0,1,2])
-async def test_invalid_tex_retries_only_current_stage_with_reasoning_and_bounded_budget(stage):
+async def test_invalid_tex_retries_only_current_stage_with_stage_reasoning_and_bounded_budget(stage):
     from pipeline.common.helpers.system.errors import LLMResponseFormatError
     pipeline=await ready_stage(stage)
     before=saved_state(pipeline)
@@ -110,7 +110,7 @@ async def test_invalid_tex_retries_only_current_stage_with_reasoning_and_bounded
         calls=0
         async def chat(self,messages,tools=None,**kwargs):
             self.calls+=1
-            assert kwargs['think'] is True
+            assert kwargs['think'] is (stage!=0)
             value=response(stage)
             if stage==0:value['steps'][0]['title']=r'$\notACommand{x}$'
             elif stage==1:value['statuses'][0]['explanation']=r'$\notACommand{x}$'

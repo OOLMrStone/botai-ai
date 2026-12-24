@@ -602,3 +602,30 @@ test('photo focus keeps hits on the original sheet and limits blur on narrow lin
   assert.equal(focusSpread(evidence.s1.boxes).y, 0.01);
   assert.equal(evidence.s3, undefined);
 });
+
+test('automatic focus adds one cell on each side only for display and clips at sheet edges', async () => {
+  const { stepAt, photoFocusBox, photoBoxes } = await import('@/lib/step-photos');
+  const bbox = { x: 0.1, y: 0.2, width: 0.6, height: 0.03 };
+  const doc = {
+    solution_image_ids: ['a'],
+    ocr: { blocks: [{ id: 's1', sources: [{ image_id: 'a', automatic: true, bbox }] }] },
+  };
+  const [original] = photoBoxes(doc).s1.boxes;
+  const coords = ({ x, y, width, height }) =>
+    [x, y, width, height].map((n) => Math.round(n * 1000));
+  assert.deepEqual(coords(photoFocusBox(original)), [50, 150, 700, 130]);
+  assert.deepEqual(coords(original), [100, 200, 600, 30]);
+  assert.deepEqual(coords(photoFocusBox({ ...original, x: 0.01, y: 0.96 })), [0, 910, 660, 90]);
+  assert.deepEqual(photoFocusBox(bbox), bbox);
+  assert.equal(stepAt(photoBoxes(doc), 'a', 0.08, 0.21), undefined);
+});
+
+test('overlap follows the closest original center in screen pixels', async () => {
+  const { stepAt } = await import('@/lib/step-photos');
+  const box = { imageId: 'p', x: 0, y: 0, width: 0.6, height: 0.6, automatic: true };
+  const evidence = { a: { boxes: [{ ...box, x: 0.1 }] }, b: { boxes: [{ ...box, y: 0.1 }] } };
+  assert.equal(stepAt(evidence, 'p', 0.3, 0.3, 600, 1200), 'a');
+  assert.equal(stepAt(evidence, 'p', 0.3, 0.3, 1200, 600), 'b');
+  evidence.b.boxes = [{ ...box, x: 0.101 }];
+  assert.equal(stepAt(evidence, 'p', 0.45, 0.2), 'b');
+});

@@ -74,7 +74,7 @@ class LLMSettings(BaseSettings):
     supports_temperature: TriState = "auto"
     concurrency: int = 8
     # Additional provider parameters. The pipeline's reasoning policy takes
-    # precedence: DeepSeek thinking stays enabled for every stage and retry.
+    # precedence: DeepSeek thinking follows the active stage, including retries.
     extra_body: dict[str, Any] | None = None
     # Rate overrides for cost reporting, USD per million tokens:
     #   LLM_PRICING={"deepseek-v4-flash":{"input":0.28,"output":0.42}}

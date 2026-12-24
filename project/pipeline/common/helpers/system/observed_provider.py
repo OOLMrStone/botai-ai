@@ -9,6 +9,10 @@ class ObservedProvider:
         self.provider, self.trace, self.phase = provider, trace, phase
         self.counters = {} if counters is None else counters
 
+    @property
+    def supports_json_schema(self):
+        return getattr(self.provider, 'supports_json_schema', False)
+
     def for_phase(self, phase):
         return ObservedProvider(self.provider, self.trace, phase, self.counters)
 

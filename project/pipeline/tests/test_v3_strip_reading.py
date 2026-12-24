@@ -105,6 +105,7 @@ async def test_photo_path_reads_three_isolated_strips_joins_once_then_three_stag
         async def chat(self,messages,tools=None,**kwargs):
             data=request(messages);mode=data.get('mode',data.get('stage'))
             calls.append(mode)
+            assert kwargs['think'] is (mode in ('join_reading','analysis','grading'))
             assert len(messages)==2 and messages[0]['role']=='system'
             assert 'PRIVATE REASONING' not in json.dumps(messages)
             if mode in ('strip_reading','join_reading'):
@@ -237,7 +238,7 @@ async def test_reading_format_and_truncation_share_four_local_attempts(failed_mo
                 assert kwargs['max_output_tokens']==65_536
                 if failed%2:
                     raise LLMResponseFormatError('truncated',details={'provider_failure':'provider_output_truncated'})
-                assert kwargs['think'] is True
+                assert kwargs['think'] is (mode=='join_reading')
                 return {'role':'assistant','content':'{"lines":null}'}
             return await super().chat(messages,tools,**kwargs)
     p=Pipeline(task(),['image-1'])
@@ -290,3 +291,48 @@ async def test_invalid_layout_cannot_replay_reading_or_request_new_votes():
     with pytest.raises(LLMResponseFormatError):await v3_service.run_pipeline(p,[photo()],Provider())
     assert calls==['strip_reading']*3+['join_reading']+['ocr']*4
     assert p.reading_lines and not p.accepted_results
+
+
+@pytest.mark.parametrize('bad', [
+    {'lines': ['x'], 'regions': []},
+    {'rows': [['x', [1, 0, 0, 10, 10]], ['y', [1, 0, 0, 1001, 1000]]]},
+    {'rows': [['x', [2, 0, 0, 10, 10]]]},
+    {'rows': [['x', [True, 0, 0, 10, 10]]]},
+    {'rows': [['x', [1, 0.0, 0, 10, 10]]]},
+    {'rows': [['x', [1, 10, 0, 10, 10]]]},
+    {'rows': [['x', [1, 0, 0, 50, 50]], ['missing']]},
+    {'rows': [['x', [1, 0, 0, 50, 50]]], 'regions': []},
+])
+async def test_join_pairs_retry_without_rereading_or_repairing_geometry(bad):
+    calls = []
+    rows = [['$x=1$', [1, 0, 0, 1000, 50]], ['$x=1$', [1, 0, 60, 400, 180]]]
+
+    class Provider(v3_service.MockProvider):
+        async def chat(self, messages, **kwargs):
+            mode = request(messages).get('mode')
+            calls.append(mode)
+            if mode != 'join_reading':
+                return await super().chat(messages, **kwargs)
+            assert '"rows"' in messages[0]['content']
+            if calls.count(mode) == 1:
+                self.initial = deepcopy(messages)
+                value = bad
+            else:
+                assert messages[:2] == self.initial
+                assert [m['role'] for m in messages] == ['system', 'user', 'user']
+                if '1001' in str(bad):
+                    assert '$.rows[1][1]' in messages[-1]['content']
+                assert 'rows' in messages[-1]['content']
+                value = {'rows': rows}
+            return {'role': 'assistant', 'content': json.dumps(value)}
+
+    p = Pipeline(task(), ['page'])
+    p.prepare_stage()
+    await v3_service.read_ocr_photos(p, [photo()], Provider(), budget=v3_service.ModelTurnBudget(5), trace=None)
+    assert calls == ['strip_reading'] * 3 + ['join_reading'] * 2
+    assert [line['region'] for line in p.reading_lines] == [row[1] for row in rows]
+    assert p.prepare_stage()['data']['reading_lines'] == [{'id': f'l{i}', 'text': row[0]}
+                                                         for i, row in enumerate(rows, 1)]
+    assert (await p.accept_response(json.dumps(layout())))['accepted']
+    step = p.accepted_results['ocr_result.json']['steps'][0]
+    assert step['lines'] == [row[0] for row in rows] and 'regions' not in step

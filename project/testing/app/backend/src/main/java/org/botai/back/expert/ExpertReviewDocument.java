@@ -9,6 +9,7 @@ import java.util.*;
 @Component
 public class ExpertReviewDocument {
     private static final tools.jackson.databind.json.JsonMapper DOCUMENT_JSON = tools.jackson.databind.json.JsonMapper.builder().build();
+    public static final int MAX_NAVIGATION_REGIONS = 32;
     private static final Set<String> STATUSES = Set.of("correct", "error", "warning", "follow_through", "uncertain");
     private static final Set<String> PHASES = Set.of("ocr", "analysis", "graded", "rejected");
     private final JsonCodec json;
@@ -47,9 +48,19 @@ public class ExpertReviewDocument {
         Set<String> blockIds = new HashSet<>();
         for (JsonNode block : ocr.get("blocks")) {
             if(v2){require(block.isObject()&&(block.size()==3||block.size()==4));for(String key:List.of("id","sources","content"))require(block.has(key));if(block.size()==4){text(block.get("title"));require(codePoints(block.get("title").asText())<=500);}}else object(block, "id", "sources", "content"); require(blockIds.add(id(block.get("id"))));
-            array(block.get("sources"), 4);
+            array(block.get("sources"), 4 + (v2 ? MAX_NAVIGATION_REGIONS : 0));
+            int automatic = 0, original = 0;
             for (JsonNode source : block.get("sources")) {
-                object(source, "image_id", "bbox"); require(imageIds.contains(id(source.get("image_id"))));
+                if (v2 && source.has("automatic")) {
+                    object(source, "image_id", "bbox", "kind", "automatic");
+                    require(++automatic <= MAX_NAVIGATION_REGIONS && source.get("automatic").isBoolean() && source.get("automatic").asBoolean());
+                    choice(source.get("kind"), Set.of("text", "figure"));
+                    require(!source.get("bbox").isNull());
+                } else {
+                    object(source, "image_id", "bbox");
+                    require(++original <= 4);
+                }
+                require(imageIds.contains(id(source.get("image_id"))));
                 if (!source.get("bbox").isNull()) {
                     var bbox = source.get("bbox"); object(bbox, "x", "y", "width", "height");
                     double x = number(bbox.get("x")), y = number(bbox.get("y")), w = number(bbox.get("width")), h = number(bbox.get("height"));

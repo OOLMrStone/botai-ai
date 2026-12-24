@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { photoFocusBox, stepAt } from '@/lib/step-photos';
 import type { PhotoBox, PhotoEvidence } from '@/config/expert';
 import Image from 'next/image';
@@ -42,11 +42,7 @@ export function ExpertPhotoViewer({
   rememberScale?: (scale: number) => void;
 }) {
   const continuous = variant !== 'dialog';
-  const [ratios, setRatios] = useState<Record<string, number>>({});
-  const boxes = useMemo(
-    () => originalBoxes?.map((box) => photoFocusBox(box, ratios[box.imageId])),
-    [originalBoxes, ratios],
-  );
+  const boxes = useMemo(() => originalBoxes?.map(photoFocusBox), [originalBoxes]);
   const viewer = useExpertPhotoViewer(task, false, continuous, initialScale, rememberScale);
   const {
     photo: selectedPhoto,
@@ -242,13 +238,6 @@ export function ExpertPhotoViewer({
               <div key={page.id} data-sheet={page.id} className={layout.expert.photoSheet}>
                 <Image
                   src={page.url}
-                  onLoad={({ currentTarget: img }) => {
-                    if (!img.naturalHeight) return;
-                    const ratio = img.naturalWidth / img.naturalHeight;
-                    setRatios((prev) =>
-                      prev[page.id] === ratio ? prev : { ...prev, [page.id]: ratio },
-                    );
-                  }}
                   width={1200}
                   height={1600}
                   loading="eager"

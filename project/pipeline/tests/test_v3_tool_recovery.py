@@ -31,7 +31,7 @@ async def test_malformed_arguments_get_one_repair_before_any_action(raw):
             if not self.calls:
                 assert p.stage == 0 and not p.accepted_results
                 assert json.loads(messages[-1]['content'])['errors'] == ['invalid_tool_arguments']
-                assert kwargs['think'] is True
+                assert kwargs['think'] is False
             return await super().chat(messages, tools, **kwargs)
 
     provider = Provider()

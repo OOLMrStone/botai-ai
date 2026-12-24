@@ -31,3 +31,7 @@ The transport accepts up to four solution images, each at most 8 MiB; manual inp
 Only a final result identical to the pipeline's accepted result is returned. There is no v2 response conversion or score correction. Old v1/v2, UI and debug handlers are not mounted.
 
 Tests cover auth-before-body, streamed limits, cancellation/deadline cleanup, production enablement, immutable results and run isolation. See [deployment](../scripts/deploy/README.md).
+
+## Optional photo navigation
+
+A successful live grade can include the response header `X-Navigation-Artifact-Id`. Fetch it with service authentication at `GET /internal/v3/grading/runs/{run_id}/artifacts/{artifact_id}` before acknowledging the run. The JSON contains the ordered `solution_image_ids` and a `navigation` array aligned with OCR steps. Each entry is an array of regions with `page` (1-based), `bbox` (left, top, right, bottom from 0 to 1000) and `kind` (text or figure). An empty entry means no reliable location. The v3 grading body is unchanged and usable without this artifact.

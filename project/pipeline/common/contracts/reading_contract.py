@@ -1,6 +1,7 @@
 """Frozen reading and its layout-only response.
 
-Merged reading: {lines: [nonempty str]}, 1..2000 lines, each <=16000 characters.
+Merged reading: {lines: [nonempty str], regions: [[page, x1, y1, x2, y2]]}.
+There are 1..2000 lines of <=16000 characters. Older readings may omit regions.
 Strip readings may also return an empty list when the band has no writing.
 Each string is one complete text/TeX line, without embedded CR/LF. Mathematical
 notation is already final. Unreadable fragments use exactly [неразборчиво].
@@ -14,17 +15,20 @@ student answer is present. The server copies selected strings without rewriting.
 """
 import json
 
-from pipeline.common.helpers.validation.notation import split_group_bracket, transcript_errors
+from pipeline.common.helpers.validation.notation import detached_implication, split_group_bracket, transcript_errors
 
 MARKER = '[неразборчиво]'
 
 
 def validate_reading(value, context=None):
-    if type(value) is not dict or set(value) != {'lines'}:
-        return ['$: expected only lines']
-    lines = value['lines']
     context = context or {}
-    minimum = 0 if context.get('allow_empty') else 1
+    strip = context.get('allow_empty', False)
+    if type(value) is not dict or 'lines' not in value or set(value) - {'lines', 'regions'}:
+        return ['$: expected lines with optional whole-page regions']
+    if strip and 'regions' in value:
+        return ['$.regions: strip readings must contain only lines']
+    lines = value['lines']
+    minimum = 0 if strip else 1
     if type(lines) is not list or not minimum <= len(lines) <= 2000:
         return ['$.lines: expected 1..2000 reading lines']
     errors = []
@@ -37,8 +41,20 @@ def validate_reading(value, context=None):
             errors.extend(path + ': ' + error for error in transcript_errors(line))
             if context.get('require_complete_groups') and split_group_bracket(line):
                 errors.append(path + ': split_group_bracket: encode each visible group as one TeX block')
+            if context.get('require_joined_implication') and detached_implication(line):
+                errors.append(path + ': split_group_bracket: recheck the photo and group the premises '
+                              'before the right brace in a single TeX formula with its conclusion')
             if '[неразборчиво' in line.replace(MARKER, ''):
                 errors.append(path + ': use exactly [неразборчиво]')
+    if not errors and 'regions' in value:
+        regions = value['regions']
+        if type(regions) is not list or len(regions) != len(lines):
+            return ['$.regions: expected one [page,x1,y1,x2,y2] per line in order']
+        for i, row in enumerate(regions):
+            if (type(row) is not list or len(row) != 5 or any(type(n) is not int for n in row)
+                    or not 1 <= row[0] <= context.get('page_count', 0)
+                    or not 0 <= row[1] < row[3] <= 1000 or not 0 <= row[2] < row[4] <= 1000):
+                errors.append(f'$.regions[{i}]: expected existing page and ordered integer bounds in 0..1000')
     try:
         if len(json.dumps(value, ensure_ascii=False).encode('utf-8')) > 256000:
             errors.append('$.lines: reading_size_limit')

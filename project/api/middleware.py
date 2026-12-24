@@ -164,7 +164,9 @@ class GradingMiddleware:
             await send(message)
 
         try:
-            async with asyncio.timeout(min(settings.photo.deadline_seconds, 360)):
+            async with asyncio.timeout(min(settings.photo.deadline_seconds, 360)) as timeout:
+                if method == 'POST':
+                    run.trace.deadline = timeout.when()
                 await self.app(scope, bounded_receive, stamped_send)
         except BaseException as exc:
             if started:

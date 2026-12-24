@@ -348,3 +348,15 @@ test('native input limits are checked exactly and arrays need not form a complet
     empty,
   );
 });
+
+test('editing OCR lines preserves automatic photo sources outside the text', () => {
+  const dto = nativeWork(numberLine);
+  const original = dto.review.ocr.blocks[1].sources;
+  original[0].automatic = true;
+  const task = expertWorkFromDto(dto).tasks[0];
+  assert.equal(task.evidence.observed.boxes[0].automatic, true);
+  task.blocks[1].lines = ['x + 1', 'x + 2'];
+  const edited = expertTaskToCanonical(task).ocr.blocks[1];
+  assert.deepEqual(edited.sources, original);
+  assert.deepEqual(edited.content.lines, task.blocks[1].lines);
+});

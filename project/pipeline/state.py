@@ -107,7 +107,9 @@ class Pipeline:
             layout_paths=(main,LAYOUT_PATH,'pipeline/common/contracts/ocr_contract.py',
                           'pipeline/{task_number}/contracts/ocr_contract.py',READING_CONTRACT)
             instructions=[{'path':path,'content':self._repository.read(path)} for path in layout_paths]
-            data.update(reading_lines=self.reading_lines)
+            # Layout uses IDs and text only. Source coordinates stay in the frozen reading.
+            data['reading_lines'] = (None if self._reading_lines is None else
+                                     [dict(id=line['id'], text=line['text']) for line in self._reading_lines])
         elif self._stage==2:
             data['request_data']={'task':deepcopy(self._task),'solution_image_ids':list(self._image_ids),
                                   'artifacts':self._artifact_manifest()}
@@ -141,7 +143,8 @@ class Pipeline:
         return next((x for x,count in counts.items() if count>=2),None)
 
     def reading_errors(self,source,*,allow_empty=False):
-        context = {'allow_empty': allow_empty,
+        context = {'allow_empty': allow_empty, 'page_count': len(self._image_ids),
+                   'require_joined_implication': self.task_number in (15, 18) and not allow_empty,
                    'require_complete_groups': self.task_number == 14 and not allow_empty}
         return self._repository.contract_call(READING_CONTRACT, 'validate_reading', source, context)
 
@@ -168,11 +171,15 @@ class Pipeline:
             for j,tail in enumerate(parts[1:]):
                 result+=(self.majority(votes[i,j]) or MARKER)+tail
             resolved.append(result)
-        errors=self.reading_errors({'lines':resolved})
+        errors=self.reading_errors({**source,'lines':resolved})
         if not errors:errors=await tex_errors({'lines':resolved})
         self._assert_revision(revision)
         if errors:return {'accepted':False,'errors':errors[:30]}
-        self._reading_lines=[{'id':f'l{i+1}','text':line} for i,line in enumerate(resolved)]
+        frozen=[{'id':f'l{i+1}','text':line} for i,line in enumerate(resolved)]
+        if 'regions' in source:
+            for entry, position in zip(frozen, source['regions'], strict=True):
+                entry['region'] = position.copy()
+        self._reading_lines=frozen
         self._revision+=1
         return {'accepted':True}
 

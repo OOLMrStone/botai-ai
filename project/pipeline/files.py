@@ -23,7 +23,7 @@ EGE_STATUS_PATH='pipeline/{task_number}/prompts/ege_status.md'
 
 def instruction(name, *, root=ROOT):
     """Read one standalone-stage instruction at its canonical active path."""
-    if name not in {'preparation.md','expert_grading.md','expert_tex_repair.md'}:
+    if name not in {'locations.md','preparation.md','expert_grading.md','expert_tex_repair.md'}:
         raise AccessDenied('Not a standalone-stage instruction')
     path=Path(root)/'pipeline'/'common'/'prompts'/name
     if any(parent.is_symlink() for parent in (path,*path.parents)):

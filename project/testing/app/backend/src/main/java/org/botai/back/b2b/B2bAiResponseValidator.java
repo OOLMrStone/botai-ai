@@ -103,6 +103,42 @@ public final class B2bAiResponseValidator {
         }
         root.set("ocr",ocr);root.set("analysis",analysis);return root;
     }
+    /** Apply optional display evidence atomically, leaving the accepted grade and diagram sources intact. */
+    Parsed withNavigation(Parsed parsed, JsonNode artifact) {
+        object(artifact,"solution_image_ids","navigation");
+        JsonNode doc=JSON.valueToTree(parsed.document());
+        var images=doc.get("solution_image_ids");
+        require(images.equals(artifact.get("solution_image_ids")));
+        var blocks=doc.at("/ocr/blocks");
+        var navigation=artifact.get("navigation");
+        require(navigation.isArray() && navigation.size()==blocks.size());
+        for(int i=0;i<blocks.size();i++) {
+            var regions=navigation.get(i);
+            array(regions,ExpertReviewDocument.MAX_NAVIGATION_REGIONS);
+            var sources=(tools.jackson.databind.node.ArrayNode)blocks.get(i).get("sources");
+            for(var region:regions) {
+                object(region,"page","bbox","kind");
+                int page=integer(region.get("page"),1,images.size());
+                var box=region.get("bbox");
+                require(box.isArray() && box.size()==4);
+                int x=integer(box.get(0),0,999), y=integer(box.get(1),0,999);
+                int right=integer(box.get(2),x+1,1000), bottom=integer(box.get(3),y+1,1000);
+                var source=sources.addObject();
+                source.set("image_id",images.get(page-1));
+                source.set("kind",region.get("kind"));
+                source.put("automatic",true);
+                source.putObject("bbox").put("x",x/1000d).put("y",y/1000d)
+                    .put("width",(right-x)/1000d).put("height",(bottom-y)/1000d);
+            }
+        }
+        var imageIds=new ArrayList<String>();
+        images.forEach(image->imageIds.add(image.asText()));
+        var artifactIds=new HashSet<String>();
+        parsed.diagrams().forEach(diagram->artifactIds.add(diagram.id().toString()));
+        canonical.validateAi(doc,imageIds,parsed.task().maxScore(),artifactIds);
+        return new Parsed(parsed.task(),parsed.graded(),parsed.score(),parsed.rejection(),
+            JSON.convertValue(doc,Map.class),parsed.diagrams(),parsed.demo());
+    }
     /** Only validated proposals reach storage; remap AI identifiers to independently issued backend IDs. */
     public AiResponseValidator.Validated adapt(Parsed parsed,java.util.function.Function<Diagram,UUID> create){
         Map<String,Object> doc=JSON.convertValue(parsed.document(),Map.class);Map<String,String> mapped=new HashMap<>();for(Diagram d:parsed.diagrams())mapped.put(d.id().toString(),create.apply(d).toString());

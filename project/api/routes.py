@@ -118,8 +118,16 @@ async def grade_request(request:Request,*,manual=False):
             if value['task']!=data.task or value['solution_image_ids']!=data.solution_image_ids:
                 raise LLMResponseFormatError('Результат не соответствует отправленной задаче')
             artifact=run.trace.add_json('final_v3',value)
+        headers = {}
+        if value['is_graded'] and getattr(run.trace, 'navigation', None):
+            try:
+                headers['X-Navigation-Artifact-Id'] = run.trace.add_json('navigation', {
+                    'solution_image_ids': value['solution_image_ids'], 'navigation': run.trace.navigation})
+            except ServiceError:
+                # The grade and its authenticated artifact already exist.
+                pass
         run.trace.emit('completed','validation',{'is_graded':value['is_graded'],'artifact_id':artifact})
-        return Response(raw,media_type='application/json')
+        return Response(raw,media_type='application/json',headers=headers)
     except ServiceError as exc:
         finish_failure(run,exc)
         return error_response(run,exc.code,exc.message,exc.status_code,error=exc)

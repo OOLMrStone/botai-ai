@@ -175,7 +175,7 @@ async def test_parallel_tool_calls_are_denied_before_one_bounded_repair():
                 return first
             if not self.calls:
                 assert p.stage==0 and not p.complete and not p.accepted_results
-                assert kwargs['think'] is True
+                assert kwargs['think'] is False
                 assert [x['tool_call_id'] for x in messages[-2:]]==['call-100','call-101']
                 assert all(json.loads(x['content'])['accepted'] is False for x in messages[-2:])
             return await super().chat(messages,tools,**kwargs)
@@ -305,7 +305,7 @@ async def test_provider_format_failure_retries_only_current_phase(bad_stage,caus
             stage=stage_request(messages)['stage'];phases.append(stage)
             if stage==bad_stage and phases.count(stage)==1:
                 raise LLMResponseFormatError('incomplete',details={'provider_failure':cause})
-            if stage==bad_stage:assert kwargs['think'] is True
+            if stage==bad_stage:assert kwargs['think'] is (stage!='ocr')
             else:assert len(messages)==2
             return {'role':'assistant','content':json.dumps(stage_answer(stage),ensure_ascii=False)}
     p=Pipeline(task(),['image-1'])

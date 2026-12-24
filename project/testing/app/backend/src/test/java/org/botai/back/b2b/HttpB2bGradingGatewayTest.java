@@ -24,6 +24,76 @@ class HttpB2bGradingGatewayTest {
  static String capabilities(String mode){var result=new LinkedHashMap<String,Object>();result.put("contract_version","photo-grade.v3");result.put("provider_mode",mode);result.put("deadline_seconds",360);result.put("input_modes",List.of("prepared","from-images"));result.put("live_calls_allowed",false);result.put("grade_analysis",Map.of("path","/internal/v3/grading/grade-analysis","contract_version","expert-grading.v1"));result.put("max_solution_images",4);result.put("max_image_bytes",8388608);result.put("artifact_ttl_seconds",1800);result.put("max_diagram_artifacts",8);result.put("max_artifact_bytes",1048576);List<Object> tasks=new ArrayList<>();int[] maxima={2,3,2,2,3,4,4};for(int n=14;n<=20;n++)tasks.add(Map.of("task_number",n,"max_score",maxima[n-14],"supported",true,"package_available",true,"package_id","pin","response_contract","photo-grade.v3"));result.put("tasks",tasks);return B2bAiResponseValidatorTest.JSON.write(result);}
  static void send(HttpExchange e,String body)throws java.io.IOException{byte[] bytes=body.getBytes(StandardCharsets.UTF_8);e.getResponseHeaders().set("Content-Type","application/json");e.sendResponseHeaders(200,bytes.length);e.getResponseBody().write(bytes);e.close();}
  B2bGradingGateway.Validated grade(){return gateway.grade(UUID.randomUUID(),UUID.randomUUID(),1,B2bAiResponseValidatorTest.TASK,B2bAiResponseValidatorTest.IMAGES,"pin","mock");}
+ @Test void navigationIsRunScopedOptionalAndOutsideTheGrade(){
+  var json=B2bAiResponseValidatorTest.JSON;
+  var baseline=json.read(json.write(grade().result().feedback()));
+  var run=UUID.randomUUID();
+  var artifact=UUID.randomUUID();
+  var image=B2bAiResponseValidatorTest.IMAGES.getFirst().id().toString();
+  String region="""
+    {"page":1,"bbox":[100,20,900,320],"kind":"text"}
+    """;
+  String valid="""
+    {"solution_image_ids":["%s"],"navigation":[[%s],[]]}
+    """.formatted(image,region);
+  var payload=new AtomicReference<>(valid);
+  var cancel=new AtomicReference<Thread>();
+  var gets=new AtomicInteger();
+  server.createContext("/internal/v3/grading/runs/"+run+"/artifacts/"+artifact,e->{
+   assertThat(e.getRequestMethod()).isEqualTo("GET");
+   assertThat(e.getRequestHeaders().getFirst("Authorization")).isEqualTo("Bearer private-test");
+   gets.incrementAndGet();
+   var caller=cancel.get();
+   if(caller!=null){caller.interrupt();e.close();return;}
+   if(payload.get()==null){e.sendResponseHeaders(404,-1);e.close();}else send(e,payload.get());
+  });
+  server.removeContext("/internal/v3/grading");
+  server.createContext("/internal/v3/grading",e->{
+   posts.incrementAndGet();
+   e.getRequestBody().readAllBytes();
+   var h=e.getResponseHeaders();
+   h.set("X-Request-ID",run.toString());
+   h.set("X-Grading-Contract-Version","photo-grade.v3");
+   h.set("X-Grading-Provider-Mode","mock");
+   h.set("X-Grading-Package-Id","pin");
+   h.set("X-Navigation-Artifact-Id",artifact.toString());
+   send(e,raw);
+  });
+  java.util.function.Supplier<B2bGradingGateway.Validated> fetch=()->gateway.grade(run,UUID.randomUUID(),1,
+      B2bAiResponseValidatorTest.TASK,B2bAiResponseValidatorTest.IMAGES,"pin","mock");
+  var result=fetch.get();
+  assertThat(result.raw().exactJson()).isEqualTo(raw);
+  var doc=(tools.jackson.databind.node.ObjectNode)json.read(json.write(result.result().feedback()));
+  var source=doc.at("/ocr/blocks/0/sources/0");
+  assertThat(source.path("image_id").asText()).isEqualTo(image);
+  assertThat(source.path("kind").asText()).isEqualTo("text");
+  assertThat(source.path("automatic").asBoolean()).isTrue();
+  assertThat(source.path("bbox")).isEqualTo(json.read("""
+    {"x":0.1,"y":0.02,"width":0.8,"height":0.3}
+    """));
+  assertThat(doc.at("/ocr/blocks/1/sources")).isEmpty();
+  var basis=new org.botai.back.expert.ExpertGradingBasis(json);
+  assertThat(basis.hash(doc)).isEqualTo(basis.hash(baseline));
+  doc.put("origin","expert");
+  ((tools.jackson.databind.node.ObjectNode)doc.at("/ocr/blocks/0")).put("title","Правка");
+  new ExpertReviewDocument(json).validate(doc,List.of(image),2,true);
+  assertThat(basis.hash(doc)).isNotEqualTo(basis.hash(baseline));
+  for(String invalid:Arrays.asList(valid.replace(image,UUID.randomUUID().toString()),
+      valid.replace(",[]",""),valid.replace(",[]",",["+region.replace("900","99")+"]"),
+      valid.replace("100,20","100.5,20"),valid.replace("900","1001"),valid.replace("text","unknown"),
+      valid.replace("1,","2,"),valid.replace(region,String.join(",",Collections.nCopies(33,region))),
+      valid+"{}",null)){
+   payload.set(invalid);
+   assertThat(json.read(json.write(fetch.get().result().feedback()))).isEqualTo(baseline);
+  }
+  cancel.set(Thread.currentThread());
+  try {
+   var interrupted=fetch.get();
+   assertThat(Thread.interrupted()).isTrue();
+   assertThat(json.read(json.write(interrupted.result().feedback()))).isEqualTo(baseline);
+  } finally {Thread.interrupted();}
+  assertThat(posts.get()).isEqualTo(gets.get()+1);
+ }
  @Test void exactAuthenticatedBoundaryPreservesRawAndCanonical(){var result=grade();assertThat(result.raw().exactJson()).isEqualTo(raw);assertThat(result.result().feedback()).containsEntry("schema_version","expert-review.v2");assertThat(posts).hasValue(1);}
  @Test void whitespaceFromTheV3HttpResponseSurvivesValidationAndProjection(){raw="\n \t"+raw+"\r\n";var result=grade();assertThat(result.raw().exactJson()).isEqualTo(raw);assertThat(result.result().graded()).isTrue();assertThat(result.result().feedback()).containsEntry("schema_version","expert-review.v2");assertThat(posts).hasValue(1);}
  @Test @org.junit.jupiter.api.extension.ExtendWith(org.springframework.boot.test.system.OutputCaptureExtension.class)

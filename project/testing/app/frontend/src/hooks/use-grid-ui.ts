@@ -86,6 +86,7 @@ export function useGridUi(workspace: GridWorkspace) {
     const block = Array.from(pane.querySelectorAll<HTMLElement>(EXPERT_UI.blockSelector)).find(
       (element) => element.dataset.expertBlock === sourceScroll.current.blockId,
     );
+    if (sourceOpen && local) window.scrollTo({ top: 0, behavior: 'instant' });
     const currentTop = local ? pane.scrollTop : window.scrollY;
     const viewportTop = reviewViewportTop(pane, local);
     const top = block
@@ -116,7 +117,7 @@ export function useGridUi(workspace: GridWorkspace) {
   useEffect(() => {
     if ((!selection.pinned && !selection.fromPhoto) || dialog || editingBlockId) return;
     const dismiss = (event: KeyboardEvent) => {
-      if (event.key === 'Escape')
+      if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing)
         setSelection((prev) => ({ id: null, revision: prev.revision + 1 }));
     };
     window.addEventListener('keydown', dismiss);
@@ -153,22 +154,29 @@ export function useGridUi(workspace: GridWorkspace) {
     const local = ['auto', 'scroll'].includes(getComputedStyle(container).overflowY);
     const scrollElement = local ? container : document.documentElement;
     const bounds = container.getBoundingClientRect();
-    const top = centeredExperimentalScrollTop({
-      target: target.getBoundingClientRect(),
-      viewport: {
-        top: reviewViewportTop(container, local) + EXPERT_UI.revealInset,
-        bottom:
-          (local ? bounds.bottom : window.innerHeight) - (fromPhoto ? EXPERT_UI.revealInset : 0),
-      },
-      scrollTop: scrollElement.scrollTop,
-      maxScrollTop: scrollElement.scrollHeight - scrollElement.clientHeight,
-    });
+    const rect = target.getBoundingClientRect();
+    const viewport = {
+      top: reviewViewportTop(container, local) + EXPERT_UI.revealInset,
+      bottom:
+        (local ? bounds.bottom : window.innerHeight) - (fromPhoto ? EXPERT_UI.revealInset : 0),
+    };
+    const top =
+      fromPhoto && rect.height > viewport.bottom - viewport.top
+        ? Math.max(0, scrollElement.scrollTop + rect.top - viewport.top)
+        : centeredExperimentalScrollTop({
+            target: rect,
+            viewport,
+            scrollTop: scrollElement.scrollTop,
+            maxScrollTop: scrollElement.scrollHeight - scrollElement.clientHeight,
+          });
     const behavior = window.matchMedia(QUIZ_MOTION.reducedMotionQuery).matches
       ? 'instant'
       : 'smooth';
     if (local) container.scrollTo({ top, behavior });
     else window.scrollTo({ top, behavior });
-    if (!selection.pinned) setSelectedBlockId(id, fromPhoto);
+    if (selection.pinned) return;
+    if (fromPhoto) setSelectedBlockId(id, true);
+    else selectFromText(id);
   };
 
   return {
