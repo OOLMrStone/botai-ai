@@ -13,6 +13,8 @@ import { gridReviewPresentation } from '@/lib/grid-view';
 interface ExpertSolutionProps {
   task: ExpertTask;
   selectedBlockId: string | null;
+  photoSelection?: { id: string | null; pinned?: boolean };
+  onTogglePin?: (id: string) => void;
   onSelectBlock: (id: string | null) => void;
   onRevealBlock: (id: string) => void;
   onEditBlock: (id: string) => void;
@@ -23,6 +25,8 @@ interface ExpertSolutionProps {
 export function ExpertSolution({
   task,
   selectedBlockId,
+  photoSelection,
+  onTogglePin,
   onSelectBlock,
   onRevealBlock,
   onEditBlock,
@@ -60,6 +64,11 @@ export function ExpertSolution({
             number={copy.ordinal(index)}
             selected={selectedBlockId === block.id}
             onSelect={onSelectBlock}
+            photoSelected={photoSelection?.id === block.id}
+            pinned={photoSelection?.pinned && photoSelection.id === block.id}
+            onTogglePin={
+              photoSelection && task.evidence?.[block.id]?.boxes.length ? onTogglePin : undefined
+            }
             onRevealRelated={onRevealBlock}
             onEdit={onEditBlock}
             editingDisabled={editingDisabled}

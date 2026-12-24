@@ -64,6 +64,7 @@ export const EXPERT_UI_COPY = {
   direction: 'Направление',
   sourceAlt: 'Оригинал решения ученика',
   sourceUnavailable: 'Оригинал пока недоступен',
+  sourceLocationMissing: 'Место на фото не найдено',
   sourceOriginal: 'Оригинал решения',
   sourcePages: 'Фотографии решения',
   sourcePage: (index: number, total: number) => `Фото ${index + 1} из ${total}`,

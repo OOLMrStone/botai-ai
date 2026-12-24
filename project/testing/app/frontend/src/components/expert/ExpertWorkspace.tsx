@@ -63,7 +63,14 @@ export function ExpertWorkspace() {
           <div className={cn(styles.reviewPanes, sourceOpen && styles.reviewPanesCompare)}>
             {sourceOpen ? (
               <div className={styles.sourcePane}>
-                <ExpertSourcePane key={task.id} task={task} onClose={ui.closeSource} />
+                <ExpertSourcePane
+                  key={task.id}
+                  task={task}
+                  onClose={ui.closeSource}
+                  evidence={task.evidence}
+                  selection={ui.selection}
+                  onLocate={(id) => ui.revealBlock(id, true)}
+                />
               </div>
             ) : null}
             <div
@@ -82,7 +89,9 @@ export function ExpertWorkspace() {
                     <ExpertSolution
                       task={task}
                       selectedBlockId={ui.selectedBlockId}
-                      onSelectBlock={ui.setSelectedBlockId}
+                      onSelectBlock={ui.selectFromText}
+                      photoSelection={sourceOpen ? ui.selection : undefined}
+                      onTogglePin={ui.togglePin}
                       onRevealBlock={ui.revealBlock}
                       onEditBlock={ui.setEditingBlockId}
                       editingDisabled={workspace.busy}

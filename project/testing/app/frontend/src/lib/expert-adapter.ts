@@ -1,3 +1,4 @@
+import { photoBoxes } from '@/lib/step-photos';
 import {
   EXPERT,
   EXPERT_COPY,
@@ -310,6 +311,7 @@ export function expertWorkFromDto(work: ExpertWorkDto): ExpertWork {
     title: EXPERT_COPY.taskTitle,
     statement: work.task.statement,
     statementContent: work.task.content ?? undefined,
+    evidence: photoBoxes(document),
     sourceImage: work.images[0]?.previewUrl ?? null,
     recognizedAnswer: document.ocr?.answer ?? null,
     sourceImages: work.images.map((image) => ({

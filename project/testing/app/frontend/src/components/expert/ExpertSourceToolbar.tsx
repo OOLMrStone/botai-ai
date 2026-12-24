@@ -8,7 +8,15 @@ import { INTEGRATION } from '@/config/integration';
 import { layout } from '@/config/layout';
 import type { ExpertPhotoViewerModel } from '@/hooks/use-expert-photo-viewer';
 
-function SourceControls({ viewer, inPane }: { viewer: ExpertPhotoViewerModel; inPane: boolean }) {
+function SourceControls({
+  viewer,
+  inPane,
+  focusControl,
+}: {
+  viewer: ExpertPhotoViewerModel;
+  inPane: boolean;
+  focusControl?: React.ReactNode;
+}) {
   const styles = layout.expert;
   const resetLabel = inPane ? EXPERT_SOURCE_COPY.fitWidth : COPY.sourceZoomReset;
 
@@ -35,6 +43,7 @@ function SourceControls({ viewer, inPane }: { viewer: ExpertPhotoViewerModel; in
         <span className={styles.caption}>{COPY.sourceOriginal}</span>
       ) : null}
       <div className={styles.photoViewerActions}>
+        {focusControl}
         <Button
           variant="ghost"
           size="icon-compact"
@@ -103,16 +112,20 @@ function SourceControls({ viewer, inPane }: { viewer: ExpertPhotoViewerModel; in
 
 export function ExpertSourceToolbar({
   viewer,
+  focusControl,
   inPane,
   onCollapse,
+  locationHint,
 }: {
   viewer: ExpertPhotoViewerModel;
+  focusControl?: React.ReactNode;
   inPane: boolean;
+  locationHint?: string;
   onCollapse?: () => void;
 }) {
   const styles = layout.expertSource;
 
-  if (!inPane) return <SourceControls viewer={viewer} inPane={false} />;
+  if (!inPane) return <SourceControls viewer={viewer} inPane={false} focusControl={focusControl} />;
 
   return (
     <div className={styles.paneChrome}>
@@ -128,6 +141,9 @@ export function ExpertSourceToolbar({
           variant="task"
         />
         <div className={styles.paneHeaderActions}>
+          <div className={styles.paneToolbar}>
+            <SourceControls viewer={viewer} inPane />
+          </div>
           <div className={styles.mobileControls}>
             <Popover.Root>
               <Popover.Trigger
@@ -166,8 +182,8 @@ export function ExpertSourceToolbar({
           ) : null}
         </div>
       </div>
-      <div className={styles.paneToolbar}>
-        <SourceControls viewer={viewer} inPane />
+      <div role="status" className="text-muted-foreground px-2 text-xs">
+        {!viewer.failed && locationHint}
       </div>
     </div>
   );

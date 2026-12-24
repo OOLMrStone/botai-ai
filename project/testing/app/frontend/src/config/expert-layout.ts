@@ -2,6 +2,7 @@ import { experimentalLayout } from '@/config/experimental-layout';
 
 export const expertLayout = {
   ...experimentalLayout,
+  photoSheet: 'relative min-w-0 overflow-hidden rounded-tile bg-white shadow-sm',
   reviewHeader:
     'contents lg:grid lg:shrink-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:items-center lg:gap-8 lg:px-8 lg:py-3',
   reviewIdentity: 'flex min-w-0 shrink-0 items-center gap-4 px-4 pt-4 pb-2 sm:px-8 lg:p-0',

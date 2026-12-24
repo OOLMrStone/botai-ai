@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { PhotoFocusButton } from '@/components/expert/PhotoFocus';
 import { ExpertEditorFooter } from '@/components/expert/ExpertEditorFooter';
 import { ExpertPhotoViewer } from '@/components/expert/ExpertPhotoViewer';
 import { ExpertCausePicker } from '@/components/expert/ExpertCausePicker';
@@ -38,6 +40,8 @@ export function ExpertBlockEditor({
   const { block } = editor;
   const styles = layout.expert;
   const hasPhoto = Boolean(task.sourceImages?.length || task.sourceImage);
+  const [focusPhoto, setFocusPhoto] = useState(true);
+  const boxes = task.evidence?.[initial.id]?.boxes;
   const showPhoto = editor.showPhoto && hasPhoto;
 
   return (
@@ -67,7 +71,22 @@ export function ExpertBlockEditor({
     >
       <div className={styles.editorBody}>
         <div className={cn(styles.editorWorkspace, showPhoto && styles.editorWorkspaceCompare)}>
-          {showPhoto ? <ExpertPhotoViewer task={task} variant="compare" /> : null}
+          {showPhoto ? (
+            <ExpertPhotoViewer
+              task={task}
+              variant="compare"
+              boxes={boxes}
+              focused={focusPhoto}
+              focusControl={
+                boxes?.length ? (
+                  <PhotoFocusButton
+                    active={focusPhoto}
+                    onToggle={() => setFocusPhoto((value) => !value)}
+                  />
+                ) : undefined
+              }
+            />
+          ) : null}
           <div className={styles.editorForm}>
             <div className={styles.editorSection}>
               <p className={styles.editorHeading}>{block.title}</p>

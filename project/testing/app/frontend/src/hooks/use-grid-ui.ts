@@ -21,7 +21,41 @@ function reviewViewportTop(pane: HTMLElement, local: boolean) {
 export function useGridUi(workspace: GridWorkspace) {
   const [dialog, setDialog] = useState<GridDialog>(null);
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
-  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+  const [selection, setSelection] = useState<{
+    id: string | null;
+    revision: number;
+    fromPhoto?: boolean;
+    pinned?: boolean;
+  }>({ id: null, revision: 0 });
+  const [selectedBlockId, setPopover] = useState<string | null>(null);
+  const setSelectedBlockId = (id: string | null, fromPhoto = false) => {
+    setPopover(fromPhoto ? null : id);
+    setSelection((prev) => ({ id, revision: prev.revision + 1, fromPhoto }));
+  };
+  const selectFromText = (id: string | null) => {
+    setPopover(id);
+    // Outside-click dismissal can follow a newer selection on the photo.
+    setSelection((prev) =>
+      prev.pinned || (!id && prev.fromPhoto) ? prev : { id, revision: prev.revision + 1 },
+    );
+    if (
+      id &&
+      !sourceOpen &&
+      selectedTask?.evidence?.[id]?.boxes.length &&
+      (selectedTask.sourceImages?.length || selectedTask.sourceImage)
+    ) {
+      sourceScroll.current = { blockId: id, top: 0, offset: 10 };
+      setSourceOpen(true);
+    }
+  };
+  const togglePin = (id: string) => {
+    setPopover(null);
+    setSelection((prev) => ({
+      id: prev.pinned && prev.id === id ? null : id,
+      revision: prev.revision + 1,
+      pinned: !(prev.pinned && prev.id === id),
+    }));
+  };
   const [sourceOpen, setSourceOpen] = useState(false);
   const sourceScroll = useRef({ top: 0, blockId: undefined as string | undefined, offset: 0 });
 
@@ -42,6 +76,7 @@ export function useGridUi(workspace: GridWorkspace) {
       blockId: block?.dataset.expertBlock,
       offset: block ? block.getBoundingClientRect().top - top : 0,
     };
+    if (!open && (selection.pinned || selection.fromPhoto)) setSelectedBlockId(null);
     setSourceOpen(open);
   };
   useLayoutEffect(() => {
@@ -78,6 +113,15 @@ export function useGridUi(workspace: GridWorkspace) {
     const timer = window.setTimeout(clearFeedback, EXPERT_UI.feedbackMs);
     return () => window.clearTimeout(timer);
   }, [feedback, clearFeedback]);
+  useEffect(() => {
+    if ((!selection.pinned && !selection.fromPhoto) || dialog || editingBlockId) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape')
+        setSelection((prev) => ({ id: null, revision: prev.revision + 1 }));
+    };
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [selection.pinned, selection.fromPhoto, dialog, editingBlockId]);
   const editingBlock = selectedTask?.blocks.find((block) => block.id === editingBlockId) ?? null;
   const openWork = (id: string) => {
     setSelectedBlockId(null);
@@ -100,7 +144,7 @@ export function useGridUi(workspace: GridWorkspace) {
     workspace.setFilter('pending');
     workspace.setView('queue');
   };
-  const revealBlock = (id: string) => {
+  const revealBlock = (id: string, fromPhoto = false) => {
     const target = Array.from(document.querySelectorAll<HTMLElement>(EXPERT_UI.blockSelector)).find(
       (element) => element.dataset.expertBlock === id,
     );
@@ -113,7 +157,8 @@ export function useGridUi(workspace: GridWorkspace) {
       target: target.getBoundingClientRect(),
       viewport: {
         top: reviewViewportTop(container, local) + EXPERT_UI.revealInset,
-        bottom: local ? bounds.bottom : window.innerHeight,
+        bottom:
+          (local ? bounds.bottom : window.innerHeight) - (fromPhoto ? EXPERT_UI.revealInset : 0),
       },
       scrollTop: scrollElement.scrollTop,
       maxScrollTop: scrollElement.scrollHeight - scrollElement.clientHeight,
@@ -123,7 +168,7 @@ export function useGridUi(workspace: GridWorkspace) {
       : 'smooth';
     if (local) container.scrollTo({ top, behavior });
     else window.scrollTo({ top, behavior });
-    setSelectedBlockId(id);
+    if (!selection.pinned) setSelectedBlockId(id, fromPhoto);
   };
 
   return {
@@ -134,6 +179,9 @@ export function useGridUi(workspace: GridWorkspace) {
     setDialog,
     editingBlock,
     setEditingBlockId,
+    selection,
+    selectFromText,
+    togglePin,
     selectedBlockId,
     setSelectedBlockId,
     openWork,

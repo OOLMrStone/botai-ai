@@ -9,12 +9,15 @@ import { expertSources } from '@/lib/expert-source';
 export function useExpertPhotoViewer(
   task: Pick<ExpertTask, 'sourceImages' | 'sourceImage'>,
   fitWidth = false,
+  continuous = false,
+  initialScale = 1,
+  rememberScale?: (scale: number) => void,
 ) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const [zoom, setZoom] = useState<{ url: string; value: number }>({
     url: '',
-    value: EXPERT_UI.photoZoom.min,
+    value: initialScale,
   });
   const surfaceRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -25,7 +28,7 @@ export function useExpertPhotoViewer(
   const dragRef = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const photos = expertSources(task);
   const photo = photos.find((candidate) => candidate.id === selectedId) ?? photos[0] ?? null;
-  const scale = zoom.url === photo?.url ? zoom.value : EXPERT_UI.photoZoom.min;
+  const scale = continuous || zoom.url === photo?.url ? zoom.value : EXPERT_UI.photoZoom.min;
   const percent = scale * EXPERT_UI.photoZoom.percent;
 
   useGestureSurfaceGuard(surfaceRef);
@@ -60,19 +63,30 @@ export function useExpertPhotoViewer(
 
   function selectPhoto(id: string) {
     setSelectedId(id);
+    if (continuous) {
+      const viewport = viewportRef.current;
+      const sheet =
+        viewport?.querySelectorAll<HTMLElement>('[data-sheet]')[
+          photos.findIndex((p) => p.id === id)
+        ];
+      if (viewport && sheet)
+        viewport.scrollTop +=
+          sheet.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+      return;
+    }
     setZoom({ url: '', value: EXPERT_UI.photoZoom.min });
     viewportRef.current?.scrollTo({ left: 0, top: 0 });
   }
 
   function changeZoom(value: number) {
     if (!photo) return;
-    setZoom({
-      url: photo.url,
-      value: Math.min(EXPERT_UI.photoZoom.max, Math.max(EXPERT_UI.photoZoom.min, value)),
-    });
+    const next = Math.min(EXPERT_UI.photoZoom.max, Math.max(EXPERT_UI.photoZoom.min, value));
+    setZoom({ url: photo.url, value: next });
+    rememberScale?.(next);
   }
 
   function startPan(event: PointerEvent<HTMLDivElement>) {
+    if (event.target instanceof Element && event.target.closest('button')) return;
     if (event.pointerType !== 'mouse' || scale === EXPERT_UI.photoZoom.min) return;
 
     const viewport = event.currentTarget;
@@ -105,6 +119,7 @@ export function useExpertPhotoViewer(
     photo,
     originalDocument: photo && 'originalDocument' in photo ? photo.originalDocument : undefined,
     selectPhoto,
+    setSelectedId,
     surfaceRef,
     viewportRef,
     imageStyle: { width: `${percent}%`, height: imageHeight },

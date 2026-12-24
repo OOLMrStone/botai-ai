@@ -581,3 +581,24 @@ test('queued grade-only work is waiting, blocks confirmation and keeps manual ov
   task.manualGradePending = true;
   assert.notEqual(expertReviewStep(task).action, 'queued');
 });
+
+test('photo focus keeps hits on the original sheet and limits blur on narrow lines', async () => {
+  const { stepAt, focusSpread, photoBoxes } = await import('@/lib/step-photos');
+  const bbox = { x: 0.1, y: 0.2, width: 0.6, height: 0.03 };
+  const doc = {
+    solution_image_ids: ['a', 'b'],
+    ocr: {
+      blocks: [
+        { id: 's1', sources: [{ image_id: 'a', bbox }] },
+        { id: 's2', sources: [{ image_id: 'b', bbox }] },
+        { id: 's3', sources: [{ image_id: 'b', bbox: null }] },
+      ],
+    },
+  };
+  const evidence = photoBoxes(doc);
+  assert.equal(stepAt(evidence, 'b', 0.4, 0.21), 's2');
+  assert.equal(stepAt(evidence, 'a', 0.4, 0.21), 's1');
+  assert.equal(stepAt(evidence, 'b', 0.4, 0.4), undefined);
+  assert.equal(focusSpread(evidence.s1.boxes).y, 0.01);
+  assert.equal(evidence.s3, undefined);
+});

@@ -15,12 +15,12 @@ export const expertSourceLayout = {
   fullLabel: 'hidden sm:inline',
   pane: '@container/source flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-panel border border-border/70 bg-background',
   paneHeader:
-    'flex min-w-0 shrink-0 items-center justify-between gap-1 px-2 pt-2 md:@[24rem]/source:flex-wrap md:@[24rem]/source:gap-x-3 md:@[24rem]/source:gap-y-1 md:@[24rem]/source:pt-3 md:@[24rem]/source:pb-1',
-  paneShortLabel: 'md:@[24rem]/source:hidden',
-  paneFullLabel: 'hidden md:@[24rem]/source:inline',
-  paneHeaderActions: 'flex shrink-0 items-center gap-1',
+    'flex min-w-0 shrink-0 items-center justify-between gap-1 px-2 pt-2 md:@[24rem]/source:flex-wrap md:@[24rem]/source:pr-0 md:@[30rem]/source:pr-2 md:@[30rem]/source:gap-x-3',
+  paneShortLabel: 'text-lg md:@[30rem]/source:hidden',
+  paneFullLabel: 'hidden md:@[30rem]/source:inline',
+  paneHeaderActions: 'ml-auto flex max-w-full items-center gap-1',
   paneChrome: 'shrink-0',
-  paneToolbar: 'hidden md:@[24rem]/source:block',
+  paneToolbar: 'hidden min-w-0 md:@[24rem]/source:block',
   mobileControls: 'md:@[24rem]/source:hidden',
   controlsPositioner: 'z-[70] outline-none',
   controlsPopover:

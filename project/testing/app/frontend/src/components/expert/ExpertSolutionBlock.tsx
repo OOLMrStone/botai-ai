@@ -1,3 +1,4 @@
+import { PhotoFocusButton } from '@/components/expert/PhotoFocus';
 import { Popover } from '@base-ui/react/popover';
 import { ArrowDownRight, Pencil, X } from 'lucide-react';
 import { ExpertBlockContent } from '@/components/expert/ExpertBlockContent';
@@ -14,6 +15,9 @@ interface ExpertSolutionBlockProps {
   block: ExpertBlock;
   number: string;
   selected: boolean;
+  photoSelected?: boolean;
+  pinned?: boolean;
+  onTogglePin?: (id: string) => void;
   onSelect: (id: string | null) => void;
   onRevealRelated: (id: string) => void;
   onEdit: (id: string) => void;
@@ -26,6 +30,9 @@ export function ExpertSolutionBlock({
   block,
   number,
   selected,
+  photoSelected,
+  pinned,
+  onTogglePin,
   onSelect,
   onRevealRelated,
   onEdit,
@@ -54,7 +61,8 @@ export function ExpertSolutionBlock({
             <button
               type="button"
               aria-label={block.title}
-              className={cn(styles.trigger, styles.blockTrigger)}
+              data-photo-selected={photoSelected || undefined}
+              className={cn(styles.trigger, styles.blockTrigger, onTogglePin && 'pr-24 sm:pr-24')}
             />
           }
         >
@@ -63,7 +71,7 @@ export function ExpertSolutionBlock({
             className={cn(
               styles.highlight,
               tone.background,
-              selected ? styles.highlightSelected : styles.highlightHover,
+              selected || photoSelected ? styles.highlightSelected : styles.highlightHover,
             )}
           />
           <span aria-hidden="true" className={cn(styles.marker, tone.marker)} />
@@ -154,6 +162,15 @@ export function ExpertSolutionBlock({
           </Popover.Positioner>
         </Popover.Portal>
       </Popover.Root>
+      {onTogglePin && (
+        <div className={cn(styles.editAction, !readOnly && 'right-11 sm:right-12')}>
+          <PhotoFocusButton
+            active={!!pinned}
+            step={number}
+            onToggle={() => onTogglePin(block.id)}
+          />
+        </div>
+      )}
       {block.kind === 'step' ? (
         <ExpertStepDescription block={block} className={styles.blockDescription} />
       ) : null}

@@ -180,7 +180,19 @@ export interface ExpertAnalysis {
   gradeStale?: boolean;
 }
 
+export type PhotoBox = {
+  figure?: boolean;
+  imageId: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  automatic?: boolean;
+};
+export type PhotoEvidence = Record<string, { boxes: PhotoBox[] }>;
+
 export interface ExpertTask {
+  evidence?: PhotoEvidence;
   id: string;
   number: number;
   title: string;
